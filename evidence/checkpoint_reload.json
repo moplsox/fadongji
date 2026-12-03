@@ -1,0 +1,830 @@
+{
+	"checks": [
+		{
+			"check": "main_scene_menu",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "first_process_manifest_available",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "restarted_with_ten_slots",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "reload_pose_00",
+			"details": {
+				"after_20_physics_frames": {
+					"camera_pitch": -0.649999976158142,
+					"pitch": -0.65,
+					"position": [
+						-12.0,
+						-0.0244140625,
+						4.0
+					],
+					"yaw": -2.70000004768372
+				},
+				"expected": {
+					"camera_pitch": -0.649999976158142,
+					"pitch": -0.65,
+					"position": [
+						-12.0,
+						-0.0244140625,
+						4.0
+					],
+					"yaw": -2.70000004768372
+				},
+				"immediate": {
+					"camera_pitch": -0.649999976158142,
+					"pitch": -0.65,
+					"position": [
+						-12.0,
+						-0.0244140625,
+						4.0
+					],
+					"yaw": -2.70000004768372
+				},
+				"path": "user://saves/试验场中文同名进度.json"
+			},
+			"passed": true
+		},
+		{
+			"check": "reload_map_00",
+			"details": {
+				"error": "",
+				"map_id": "builtin:yard"
+			},
+			"passed": true
+		},
+		{
+			"check": "reload_not_spawn_00",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "ui_load_action_00",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "reload_pose_01",
+			"details": {
+				"after_20_physics_frames": {
+					"camera_pitch": -0.519999980926514,
+					"pitch": -0.52,
+					"position": [
+						-9.0,
+						-0.0244140625,
+						6.0
+					],
+					"yaw": -2.19000005722046
+				},
+				"expected": {
+					"camera_pitch": -0.519999980926514,
+					"pitch": -0.52,
+					"position": [
+						-9.0,
+						-0.0244140625,
+						6.0
+					],
+					"yaw": -2.19000005722046
+				},
+				"immediate": {
+					"camera_pitch": -0.519999980926514,
+					"pitch": -0.52,
+					"position": [
+						-9.0,
+						-0.0244140625,
+						6.0
+					],
+					"yaw": -2.19000005722046
+				},
+				"path": "user://saves/试验场中文同名进度 (2).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "reload_map_01",
+			"details": {
+				"error": "",
+				"map_id": "builtin:yard"
+			},
+			"passed": true
+		},
+		{
+			"check": "reload_not_spawn_01",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "ui_load_action_01",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "reload_pose_02",
+			"details": {
+				"after_20_physics_frames": {
+					"camera_pitch": -0.389999985694885,
+					"pitch": -0.39,
+					"position": [
+						-6.0,
+						-0.0244140625,
+						8.0
+					],
+					"yaw": -1.67999994754791
+				},
+				"expected": {
+					"camera_pitch": -0.389999985694885,
+					"pitch": -0.39,
+					"position": [
+						-6.0,
+						-0.0244140625,
+						8.0
+					],
+					"yaw": -1.67999994754791
+				},
+				"immediate": {
+					"camera_pitch": -0.389999985694885,
+					"pitch": -0.39,
+					"position": [
+						-6.0,
+						-0.0244140625,
+						8.0
+					],
+					"yaw": -1.67999994754791
+				},
+				"path": "user://saves/试验场中文同名进度 (3).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "reload_map_02",
+			"details": {
+				"error": "",
+				"map_id": "builtin:yard"
+			},
+			"passed": true
+		},
+		{
+			"check": "reload_not_spawn_02",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "ui_load_action_02",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "reload_pose_03",
+			"details": {
+				"after_20_physics_frames": {
+					"camera_pitch": -0.259999990463257,
+					"pitch": -0.26,
+					"position": [
+						-3.0,
+						-0.0244140625,
+						10.0
+					],
+					"yaw": -1.16999995708466
+				},
+				"expected": {
+					"camera_pitch": -0.259999990463257,
+					"pitch": -0.26,
+					"position": [
+						-3.0,
+						-0.0244140625,
+						10.0
+					],
+					"yaw": -1.16999995708466
+				},
+				"immediate": {
+					"camera_pitch": -0.259999990463257,
+					"pitch": -0.26,
+					"position": [
+						-3.0,
+						-0.0244140625,
+						10.0
+					],
+					"yaw": -1.16999995708466
+				},
+				"path": "user://saves/试验场中文同名进度 (4).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "reload_map_03",
+			"details": {
+				"error": "",
+				"map_id": "builtin:yard"
+			},
+			"passed": true
+		},
+		{
+			"check": "reload_not_spawn_03",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "ui_load_action_03",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "reload_pose_04",
+			"details": {
+				"after_20_physics_frames": {
+					"camera_pitch": -0.129999995231628,
+					"pitch": -0.13,
+					"position": [
+						3.0,
+						-0.0244140625,
+						12.0
+					],
+					"yaw": -0.660000026226044
+				},
+				"expected": {
+					"camera_pitch": -0.129999995231628,
+					"pitch": -0.13,
+					"position": [
+						3.0,
+						-0.0244140625,
+						12.0
+					],
+					"yaw": -0.660000026226044
+				},
+				"immediate": {
+					"camera_pitch": -0.129999995231628,
+					"pitch": -0.13,
+					"position": [
+						3.0,
+						-0.0244140625,
+						12.0
+					],
+					"yaw": -0.660000026226044
+				},
+				"path": "user://saves/试验场中文同名进度 (5).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "reload_map_04",
+			"details": {
+				"error": "",
+				"map_id": "builtin:yard"
+			},
+			"passed": true
+		},
+		{
+			"check": "reload_not_spawn_04",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "ui_load_action_04",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "reload_pose_05",
+			"details": {
+				"after_20_physics_frames": {
+					"camera_pitch": 0.0,
+					"pitch": 0.0,
+					"position": [
+						6.0,
+						-0.0244140625,
+						10.0
+					],
+					"yaw": -0.150000020861626
+				},
+				"expected": {
+					"camera_pitch": 0.0,
+					"pitch": 0.0,
+					"position": [
+						6.0,
+						-0.0244140625,
+						10.0
+					],
+					"yaw": -0.150000020861626
+				},
+				"immediate": {
+					"camera_pitch": 0.0,
+					"pitch": 0.0,
+					"position": [
+						6.0,
+						-0.0244140625,
+						10.0
+					],
+					"yaw": -0.150000020861626
+				},
+				"path": "user://saves/试验场中文同名进度 (6).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "reload_map_05",
+			"details": {
+				"error": "",
+				"map_id": "builtin:yard"
+			},
+			"passed": true
+		},
+		{
+			"check": "reload_not_spawn_05",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "ui_load_action_05",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "reload_pose_06",
+			"details": {
+				"after_20_physics_frames": {
+					"camera_pitch": 0.129999995231628,
+					"pitch": 0.13,
+					"position": [
+						9.0,
+						-0.0244140625,
+						8.0
+					],
+					"yaw": 0.35999995470047
+				},
+				"expected": {
+					"camera_pitch": 0.129999995231628,
+					"pitch": 0.13,
+					"position": [
+						9.0,
+						-0.0244140625,
+						8.0
+					],
+					"yaw": 0.35999995470047
+				},
+				"immediate": {
+					"camera_pitch": 0.129999995231628,
+					"pitch": 0.13,
+					"position": [
+						9.0,
+						-0.0244140625,
+						8.0
+					],
+					"yaw": 0.35999995470047
+				},
+				"path": "user://saves/试验场中文同名进度 (7).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "reload_map_06",
+			"details": {
+				"error": "",
+				"map_id": "builtin:yard"
+			},
+			"passed": true
+		},
+		{
+			"check": "reload_not_spawn_06",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "ui_load_action_06",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "reload_pose_07",
+			"details": {
+				"after_20_physics_frames": {
+					"camera_pitch": 0.259999990463257,
+					"pitch": 0.26,
+					"position": [
+						12.0,
+						-0.0244140625,
+						6.0
+					],
+					"yaw": 0.870000004768372
+				},
+				"expected": {
+					"camera_pitch": 0.259999990463257,
+					"pitch": 0.26,
+					"position": [
+						12.0,
+						-0.0244140625,
+						6.0
+					],
+					"yaw": 0.870000004768372
+				},
+				"immediate": {
+					"camera_pitch": 0.259999990463257,
+					"pitch": 0.26,
+					"position": [
+						12.0,
+						-0.0244140625,
+						6.0
+					],
+					"yaw": 0.870000004768372
+				},
+				"path": "user://saves/试验场中文同名进度 (8).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "reload_map_07",
+			"details": {
+				"error": "",
+				"map_id": "builtin:yard"
+			},
+			"passed": true
+		},
+		{
+			"check": "reload_not_spawn_07",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "ui_load_action_07",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "reload_pose_08",
+			"details": {
+				"after_20_physics_frames": {
+					"camera_pitch": 0.389999985694885,
+					"pitch": 0.39,
+					"position": [
+						10.0,
+						-0.0244140625,
+						12.0
+					],
+					"yaw": 1.37999999523163
+				},
+				"expected": {
+					"camera_pitch": 0.389999985694885,
+					"pitch": 0.39,
+					"position": [
+						10.0,
+						-0.0244140625,
+						12.0
+					],
+					"yaw": 1.37999999523163
+				},
+				"immediate": {
+					"camera_pitch": 0.389999985694885,
+					"pitch": 0.39,
+					"position": [
+						10.0,
+						-0.0244140625,
+						12.0
+					],
+					"yaw": 1.37999999523163
+				},
+				"path": "user://saves/试验场中文同名进度 (9).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "reload_map_08",
+			"details": {
+				"error": "",
+				"map_id": "builtin:yard"
+			},
+			"passed": true
+		},
+		{
+			"check": "reload_not_spawn_08",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "ui_load_action_08",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "reload_pose_09",
+			"details": {
+				"after_20_physics_frames": {
+					"camera_pitch": 0.519999980926514,
+					"pitch": 0.52,
+					"position": [
+						-10.0,
+						-0.0244140625,
+						12.0
+					],
+					"yaw": 1.88999998569489
+				},
+				"expected": {
+					"camera_pitch": 0.519999980926514,
+					"pitch": 0.52,
+					"position": [
+						-10.0,
+						-0.0244140625,
+						12.0
+					],
+					"yaw": 1.88999998569489
+				},
+				"immediate": {
+					"camera_pitch": 0.519999980926514,
+					"pitch": 0.52,
+					"position": [
+						-10.0,
+						-0.0244140625,
+						12.0
+					],
+					"yaw": 1.88999998569489
+				},
+				"path": "user://saves/试验场中文同名进度 (10).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "reload_map_09",
+			"details": {
+				"error": "",
+				"map_id": "builtin:yard"
+			},
+			"passed": true
+		},
+		{
+			"check": "reload_not_spawn_09",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "ui_load_action_09",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "overwrite_requires_explicit_confirmation",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "only_selected_slot_overwritten",
+			"details": {
+				"changed": [
+					"user://saves/试验场中文同名进度 (5).json"
+				],
+				"selected": "user://saves/试验场中文同名进度 (5).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "overwrite_keeps_ten_slots",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "ui_overwrite_action",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "backup_is_exact_previous_file",
+			"details": {
+				"old_pose": {
+					"health": 100.0,
+					"pitch": -0.13,
+					"position": [
+						3.0,
+						-0.0244140625,
+						12.0
+					],
+					"yaw": -0.660000026226044
+				},
+				"path": "user://saves/试验场中文同名进度 (5).json.bak"
+			},
+			"passed": true
+		},
+		{
+			"check": "overwrite_records_new_pose",
+			"details": {
+				"actual": {
+					"health": 100.0,
+					"pitch": -0.41,
+					"position": [
+						-13.0,
+						-0.0244140625,
+						-12.0
+					],
+					"yaw": 2.61999988555908
+				},
+				"expected": {
+					"camera_pitch": -0.409999996423721,
+					"pitch": -0.41,
+					"position": [
+						-13.0,
+						-0.0244140625,
+						-12.0
+					],
+					"yaw": 2.61999988555908
+				}
+			},
+			"passed": true
+		},
+		{
+			"check": "overwritten_pose_loads",
+			"details": {
+				"actual": {
+					"camera_pitch": -0.409999996423721,
+					"pitch": -0.41,
+					"position": [
+						-13.0,
+						-0.0244140625,
+						-12.0
+					],
+					"yaw": 2.61999988555908
+				},
+				"expected": {
+					"camera_pitch": -0.409999996423721,
+					"pitch": -0.41,
+					"position": [
+						-13.0,
+						-0.0244140625,
+						-12.0
+					],
+					"yaw": 2.61999988555908
+				}
+			},
+			"passed": true
+		},
+		{
+			"check": "respawn_still_uses_map_spawn",
+			"details": {
+				"immediate": {
+					"camera_pitch": 0.0,
+					"pitch": 0.0,
+					"position": [
+						0.0,
+						0.25,
+						9.0
+					],
+					"yaw": 0.0
+				},
+				"spawn": [
+					0.0,
+					0.25,
+					9.0
+				]
+			},
+			"passed": true
+		},
+		{
+			"check": "respawn_settles_at_map_spawn",
+			"details": {
+				"after_30_physics_frames": {
+					"camera_pitch": 0.0,
+					"pitch": 0.0,
+					"position": [
+						0.0,
+						-0.0248046815395355,
+						9.0
+					],
+					"yaw": 0.0
+				},
+				"spawn": [
+					0.0,
+					0.25,
+					9.0
+				]
+			},
+			"passed": true
+		}
+	],
+	"passed": true,
+	"phase": "reload",
+	"ui_actions": [
+		{
+			"event": "open_saves",
+			"payload": {}
+		},
+		{
+			"event": "load",
+			"payload": {
+				"path": "user://saves/试验场中文同名进度.json"
+			}
+		},
+		{
+			"event": "open_saves",
+			"payload": {}
+		},
+		{
+			"event": "load",
+			"payload": {
+				"path": "user://saves/试验场中文同名进度 (2).json"
+			}
+		},
+		{
+			"event": "open_saves",
+			"payload": {}
+		},
+		{
+			"event": "load",
+			"payload": {
+				"path": "user://saves/试验场中文同名进度 (3).json"
+			}
+		},
+		{
+			"event": "open_saves",
+			"payload": {}
+		},
+		{
+			"event": "load",
+			"payload": {
+				"path": "user://saves/试验场中文同名进度 (4).json"
+			}
+		},
+		{
+			"event": "open_saves",
+			"payload": {}
+		},
+		{
+			"event": "load",
+			"payload": {
+				"path": "user://saves/试验场中文同名进度 (5).json"
+			}
+		},
+		{
+			"event": "open_saves",
+			"payload": {}
+		},
+		{
+			"event": "load",
+			"payload": {
+				"path": "user://saves/试验场中文同名进度 (6).json"
+			}
+		},
+		{
+			"event": "open_saves",
+			"payload": {}
+		},
+		{
+			"event": "load",
+			"payload": {
+				"path": "user://saves/试验场中文同名进度 (7).json"
+			}
+		},
+		{
+			"event": "open_saves",
+			"payload": {}
+		},
+		{
+			"event": "load",
+			"payload": {
+				"path": "user://saves/试验场中文同名进度 (8).json"
+			}
+		},
+		{
+			"event": "open_saves",
+			"payload": {}
+		},
+		{
+			"event": "load",
+			"payload": {
+				"path": "user://saves/试验场中文同名进度 (9).json"
+			}
+		},
+		{
+			"event": "open_saves",
+			"payload": {}
+		},
+		{
+			"event": "load",
+			"payload": {
+				"path": "user://saves/试验场中文同名进度 (10).json"
+			}
+		},
+		{
+			"event": "open_saves",
+			"payload": {}
+		},
+		{
+			"event": "save_overwrite",
+			"payload": {
+				"path": "user://saves/试验场中文同名进度 (5).json"
+			}
+		},
+		{
+			"event": "load",
+			"payload": {
+				"path": "user://saves/试验场中文同名进度 (5).json"
+			}
+		},
+		{
+			"event": "respawn",
+			"payload": {}
+		}
+	],
+	"user_data_directory": "/tmp/fieldworks-qa.8hZwxs/data/godot/app_userdata/Fieldworks_QA_144513fc6f044d118bad6e2913165104"
+}

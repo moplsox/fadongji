@@ -1,0 +1,723 @@
+{
+	"checks": [
+		{
+			"check": "main_scene_menu",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "isolated_save_directory",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "new_builtin_from_menu",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "new_same_name_slot_00",
+			"details": {
+				"count": 1,
+				"expected": {
+					"camera_pitch": -0.649999976158142,
+					"pitch": -0.65,
+					"position": [
+						-12.0,
+						-0.0244140625,
+						4.0
+					],
+					"yaw": -2.70000004768372
+				},
+				"path": "user://saves/试验场中文同名进度.json"
+			},
+			"passed": true
+		},
+		{
+			"check": "saved_pose_00",
+			"details": {
+				"actual": {
+					"health": 100.0,
+					"pitch": -0.65,
+					"position": [
+						-12.0,
+						-0.0244140625,
+						4.0
+					],
+					"yaw": -2.70000004768372
+				},
+				"expected": {
+					"camera_pitch": -0.649999976158142,
+					"pitch": -0.65,
+					"position": [
+						-12.0,
+						-0.0244140625,
+						4.0
+					],
+					"yaw": -2.70000004768372
+				},
+				"path": "user://saves/试验场中文同名进度.json"
+			},
+			"passed": true
+		},
+		{
+			"check": "chinese_title_preserved_00",
+			"details": {
+				"entered_name": "试验场中文同名进度",
+				"name": "试验场中文同名进度"
+			},
+			"passed": true
+		},
+		{
+			"check": "ui_new_action_00",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "checkpoint_away_from_spawn_00",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "new_same_name_slot_01",
+			"details": {
+				"count": 2,
+				"expected": {
+					"camera_pitch": -0.519999980926514,
+					"pitch": -0.52,
+					"position": [
+						-9.0,
+						-0.0244140625,
+						6.0
+					],
+					"yaw": -2.19000005722046
+				},
+				"path": "user://saves/试验场中文同名进度 (2).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "saved_pose_01",
+			"details": {
+				"actual": {
+					"health": 100.0,
+					"pitch": -0.52,
+					"position": [
+						-9.0,
+						-0.0244140625,
+						6.0
+					],
+					"yaw": -2.19000005722046
+				},
+				"expected": {
+					"camera_pitch": -0.519999980926514,
+					"pitch": -0.52,
+					"position": [
+						-9.0,
+						-0.0244140625,
+						6.0
+					],
+					"yaw": -2.19000005722046
+				},
+				"path": "user://saves/试验场中文同名进度 (2).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "chinese_title_preserved_01",
+			"details": {
+				"entered_name": "试验场中文同名进度",
+				"name": "试验场中文同名进度 (2)"
+			},
+			"passed": true
+		},
+		{
+			"check": "ui_new_action_01",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "checkpoint_away_from_spawn_01",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "new_same_name_slot_02",
+			"details": {
+				"count": 3,
+				"expected": {
+					"camera_pitch": -0.389999985694885,
+					"pitch": -0.39,
+					"position": [
+						-6.0,
+						-0.0244140625,
+						8.0
+					],
+					"yaw": -1.67999994754791
+				},
+				"path": "user://saves/试验场中文同名进度 (3).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "saved_pose_02",
+			"details": {
+				"actual": {
+					"health": 100.0,
+					"pitch": -0.39,
+					"position": [
+						-6.0,
+						-0.0244140625,
+						8.0
+					],
+					"yaw": -1.67999994754791
+				},
+				"expected": {
+					"camera_pitch": -0.389999985694885,
+					"pitch": -0.39,
+					"position": [
+						-6.0,
+						-0.0244140625,
+						8.0
+					],
+					"yaw": -1.67999994754791
+				},
+				"path": "user://saves/试验场中文同名进度 (3).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "chinese_title_preserved_02",
+			"details": {
+				"entered_name": "试验场中文同名进度",
+				"name": "试验场中文同名进度 (3)"
+			},
+			"passed": true
+		},
+		{
+			"check": "ui_new_action_02",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "checkpoint_away_from_spawn_02",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "new_same_name_slot_03",
+			"details": {
+				"count": 4,
+				"expected": {
+					"camera_pitch": -0.259999990463257,
+					"pitch": -0.26,
+					"position": [
+						-3.0,
+						-0.0244140625,
+						10.0
+					],
+					"yaw": -1.16999995708466
+				},
+				"path": "user://saves/试验场中文同名进度 (4).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "saved_pose_03",
+			"details": {
+				"actual": {
+					"health": 100.0,
+					"pitch": -0.26,
+					"position": [
+						-3.0,
+						-0.0244140625,
+						10.0
+					],
+					"yaw": -1.16999995708466
+				},
+				"expected": {
+					"camera_pitch": -0.259999990463257,
+					"pitch": -0.26,
+					"position": [
+						-3.0,
+						-0.0244140625,
+						10.0
+					],
+					"yaw": -1.16999995708466
+				},
+				"path": "user://saves/试验场中文同名进度 (4).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "chinese_title_preserved_03",
+			"details": {
+				"entered_name": "试验场中文同名进度",
+				"name": "试验场中文同名进度 (4)"
+			},
+			"passed": true
+		},
+		{
+			"check": "ui_new_action_03",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "checkpoint_away_from_spawn_03",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "new_same_name_slot_04",
+			"details": {
+				"count": 5,
+				"expected": {
+					"camera_pitch": -0.129999995231628,
+					"pitch": -0.13,
+					"position": [
+						3.0,
+						-0.0244140625,
+						12.0
+					],
+					"yaw": -0.660000026226044
+				},
+				"path": "user://saves/试验场中文同名进度 (5).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "saved_pose_04",
+			"details": {
+				"actual": {
+					"health": 100.0,
+					"pitch": -0.13,
+					"position": [
+						3.0,
+						-0.0244140625,
+						12.0
+					],
+					"yaw": -0.660000026226044
+				},
+				"expected": {
+					"camera_pitch": -0.129999995231628,
+					"pitch": -0.13,
+					"position": [
+						3.0,
+						-0.0244140625,
+						12.0
+					],
+					"yaw": -0.660000026226044
+				},
+				"path": "user://saves/试验场中文同名进度 (5).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "chinese_title_preserved_04",
+			"details": {
+				"entered_name": "试验场中文同名进度",
+				"name": "试验场中文同名进度 (5)"
+			},
+			"passed": true
+		},
+		{
+			"check": "ui_new_action_04",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "checkpoint_away_from_spawn_04",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "new_same_name_slot_05",
+			"details": {
+				"count": 6,
+				"expected": {
+					"camera_pitch": 0.0,
+					"pitch": 0.0,
+					"position": [
+						6.0,
+						-0.0244140625,
+						10.0
+					],
+					"yaw": -0.150000020861626
+				},
+				"path": "user://saves/试验场中文同名进度 (6).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "saved_pose_05",
+			"details": {
+				"actual": {
+					"health": 100.0,
+					"pitch": 0.0,
+					"position": [
+						6.0,
+						-0.0244140625,
+						10.0
+					],
+					"yaw": -0.150000020861626
+				},
+				"expected": {
+					"camera_pitch": 0.0,
+					"pitch": 0.0,
+					"position": [
+						6.0,
+						-0.0244140625,
+						10.0
+					],
+					"yaw": -0.150000020861626
+				},
+				"path": "user://saves/试验场中文同名进度 (6).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "chinese_title_preserved_05",
+			"details": {
+				"entered_name": "试验场中文同名进度",
+				"name": "试验场中文同名进度 (6)"
+			},
+			"passed": true
+		},
+		{
+			"check": "ui_new_action_05",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "checkpoint_away_from_spawn_05",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "new_same_name_slot_06",
+			"details": {
+				"count": 7,
+				"expected": {
+					"camera_pitch": 0.129999995231628,
+					"pitch": 0.13,
+					"position": [
+						9.0,
+						-0.0244140625,
+						8.0
+					],
+					"yaw": 0.35999995470047
+				},
+				"path": "user://saves/试验场中文同名进度 (7).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "saved_pose_06",
+			"details": {
+				"actual": {
+					"health": 100.0,
+					"pitch": 0.13,
+					"position": [
+						9.0,
+						-0.0244140625,
+						8.0
+					],
+					"yaw": 0.35999995470047
+				},
+				"expected": {
+					"camera_pitch": 0.129999995231628,
+					"pitch": 0.13,
+					"position": [
+						9.0,
+						-0.0244140625,
+						8.0
+					],
+					"yaw": 0.35999995470047
+				},
+				"path": "user://saves/试验场中文同名进度 (7).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "chinese_title_preserved_06",
+			"details": {
+				"entered_name": "试验场中文同名进度",
+				"name": "试验场中文同名进度 (7)"
+			},
+			"passed": true
+		},
+		{
+			"check": "ui_new_action_06",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "checkpoint_away_from_spawn_06",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "new_same_name_slot_07",
+			"details": {
+				"count": 8,
+				"expected": {
+					"camera_pitch": 0.259999990463257,
+					"pitch": 0.26,
+					"position": [
+						12.0,
+						-0.0244140625,
+						6.0
+					],
+					"yaw": 0.870000004768372
+				},
+				"path": "user://saves/试验场中文同名进度 (8).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "saved_pose_07",
+			"details": {
+				"actual": {
+					"health": 100.0,
+					"pitch": 0.26,
+					"position": [
+						12.0,
+						-0.0244140625,
+						6.0
+					],
+					"yaw": 0.870000004768372
+				},
+				"expected": {
+					"camera_pitch": 0.259999990463257,
+					"pitch": 0.26,
+					"position": [
+						12.0,
+						-0.0244140625,
+						6.0
+					],
+					"yaw": 0.870000004768372
+				},
+				"path": "user://saves/试验场中文同名进度 (8).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "chinese_title_preserved_07",
+			"details": {
+				"entered_name": "试验场中文同名进度",
+				"name": "试验场中文同名进度 (8)"
+			},
+			"passed": true
+		},
+		{
+			"check": "ui_new_action_07",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "checkpoint_away_from_spawn_07",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "new_same_name_slot_08",
+			"details": {
+				"count": 9,
+				"expected": {
+					"camera_pitch": 0.389999985694885,
+					"pitch": 0.39,
+					"position": [
+						10.0,
+						-0.0244140625,
+						12.0
+					],
+					"yaw": 1.37999999523163
+				},
+				"path": "user://saves/试验场中文同名进度 (9).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "saved_pose_08",
+			"details": {
+				"actual": {
+					"health": 100.0,
+					"pitch": 0.39,
+					"position": [
+						10.0,
+						-0.0244140625,
+						12.0
+					],
+					"yaw": 1.37999999523163
+				},
+				"expected": {
+					"camera_pitch": 0.389999985694885,
+					"pitch": 0.39,
+					"position": [
+						10.0,
+						-0.0244140625,
+						12.0
+					],
+					"yaw": 1.37999999523163
+				},
+				"path": "user://saves/试验场中文同名进度 (9).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "chinese_title_preserved_08",
+			"details": {
+				"entered_name": "试验场中文同名进度",
+				"name": "试验场中文同名进度 (9)"
+			},
+			"passed": true
+		},
+		{
+			"check": "ui_new_action_08",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "checkpoint_away_from_spawn_08",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "new_same_name_slot_09",
+			"details": {
+				"count": 10,
+				"expected": {
+					"camera_pitch": 0.519999980926514,
+					"pitch": 0.52,
+					"position": [
+						-10.0,
+						-0.0244140625,
+						12.0
+					],
+					"yaw": 1.88999998569489
+				},
+				"path": "user://saves/试验场中文同名进度 (10).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "saved_pose_09",
+			"details": {
+				"actual": {
+					"health": 100.0,
+					"pitch": 0.52,
+					"position": [
+						-10.0,
+						-0.0244140625,
+						12.0
+					],
+					"yaw": 1.88999998569489
+				},
+				"expected": {
+					"camera_pitch": 0.519999980926514,
+					"pitch": 0.52,
+					"position": [
+						-10.0,
+						-0.0244140625,
+						12.0
+					],
+					"yaw": 1.88999998569489
+				},
+				"path": "user://saves/试验场中文同名进度 (10).json"
+			},
+			"passed": true
+		},
+		{
+			"check": "chinese_title_preserved_09",
+			"details": {
+				"entered_name": "试验场中文同名进度",
+				"name": "试验场中文同名进度 (10)"
+			},
+			"passed": true
+		},
+		{
+			"check": "ui_new_action_09",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "checkpoint_away_from_spawn_09",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "ten_distinct_files",
+			"details": {},
+			"passed": true
+		}
+	],
+	"passed": true,
+	"phase": "create",
+	"ui_actions": [
+		{
+			"event": "new_builtin",
+			"payload": {}
+		},
+		{
+			"event": "save_new",
+			"payload": {
+				"name": "试验场中文同名进度"
+			}
+		},
+		{
+			"event": "save_new",
+			"payload": {
+				"name": "试验场中文同名进度"
+			}
+		},
+		{
+			"event": "save_new",
+			"payload": {
+				"name": "试验场中文同名进度"
+			}
+		},
+		{
+			"event": "save_new",
+			"payload": {
+				"name": "试验场中文同名进度"
+			}
+		},
+		{
+			"event": "save_new",
+			"payload": {
+				"name": "试验场中文同名进度"
+			}
+		},
+		{
+			"event": "save_new",
+			"payload": {
+				"name": "试验场中文同名进度"
+			}
+		},
+		{
+			"event": "save_new",
+			"payload": {
+				"name": "试验场中文同名进度"
+			}
+		},
+		{
+			"event": "save_new",
+			"payload": {
+				"name": "试验场中文同名进度"
+			}
+		},
+		{
+			"event": "save_new",
+			"payload": {
+				"name": "试验场中文同名进度"
+			}
+		},
+		{
+			"event": "save_new",
+			"payload": {
+				"name": "试验场中文同名进度"
+			}
+		}
+	],
+	"user_data_directory": "/tmp/fieldworks-qa.8hZwxs/data/godot/app_userdata/Fieldworks_QA_144513fc6f044d118bad6e2913165104"
+}

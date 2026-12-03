@@ -1,0 +1,13 @@
+{
+  "26_independent_slots": true,
+  "cancel_keeps_original": true,
+  "changing_selection_cancels_overwrite": true,
+  "duplicate_names_keep_distinct_scenes": true,
+  "explicit_overwrite_keeps_slot_count": true,
+  "list_includes_every_slot": true,
+  "load_selected_path_restores_scene": true,
+  "long_list_scrollable": true,
+  "overwrite_prompt_names_target": true,
+  "previous_snapshot_backed_up": true,
+  "title_screen_only_reads": true
+}

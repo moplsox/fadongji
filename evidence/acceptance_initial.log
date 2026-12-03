@@ -1,0 +1,39 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ACCEPTANCE PASS builtin_player_ground {"position":[0.0,-0.0112499967217445,9.0]}
+ACCEPTANCE PASS builtin_walk_up_ramp {"position":[-6.0,2.04613375663757,-9.81370067596436]}
+ACCEPTANCE PASS runtime_import_map {"error":"","id":"author_map_test_yard_v1"}
+ACCEPTANCE PASS imported_spawn_lands {"position":[0.0,-0.0248483829200268,10.0]}
+ACCEPTANCE PASS imported_walk_up_ramp {"position":[-7.00124645233154,2.19875001907349,-7.19275617599487]}
+ACCEPTANCE PASS imported_stairs_route {"position":[5.0,1.59711980819702,-4.60173845291138]}
+ACCEPTANCE PASS imported_door_clearance {"position":[7.40027713775635,-0.00132426293566823,-9.99854850769043]}
+ACCEPTANCE PASS fall_returns_to_spawn {"position":[0.0,-0.0248483829200268,10.0]}
+ACCEPTANCE PASS runtime_import_crate {"error":"","id":"author_prop_crate_v1"}
+ACCEPTANCE PASS runtime_import_sphere {"error":"","id":"author_prop_sphere_v1"}
+ACCEPTANCE PASS runtime_import_plank {"error":"","id":"author_prop_plank_v1"}
+ACCEPTANCE PASS runtime_import_cylinder {"error":"","id":"author_prop_cylinder_v1"}
+ACCEPTANCE PASS corrupt_import_transaction {"error":"文件不是完整的 glTF 2.0 GLB，可能已损坏或被截断。"}
+ACCEPTANCE PASS independent_instances {}
+ACCEPTANCE PASS ground_stack {"bottom":[1.99642705917358,0.534356534481049,6.00432014465332],"top":[1.90722799301147,1.60377907752991,6.09248828887939]}
+ACCEPTANCE PASS platform_stack {"bottom":[10.0011682510376,1.73579907417297,5.00087785720825],"top":[10.018627166748,2.81558132171631,5.01130723953247]}
+ACCEPTANCE PASS convex_sphere_ground {"position":[5.00079774856567,0.520713925361633,8.00080108642578]}
+ACCEPTANCE PASS scaled_box_plank_ground {"position":[4.99999952316284,0.0442519783973694,10.0],"scale_meta":0.5}
+ACCEPTANCE PASS freeze_key_releases_grab {}
+ACCEPTANCE PASS undo_freeze {}
+ACCEPTANCE PASS copy_placement_preview {"position":[10.0,0.551999926567078,10.0],"valid":true}
+ACCEPTANCE PASS place_copy_instance {"after":8,"before":7}
+ACCEPTANCE PASS delete_instance {}
+ACCEPTANCE PASS undo_delete_restores_id {"id":"p_181a424_11"}
+ACCEPTANCE PASS undo_placement {}
+ACCEPTANCE PASS menu_blocks_movement {"distance":0.0}
+ACCEPTANCE PASS grab_wall_blocks {"minimum_z":7.85910177230835,"released_position":[-11.0,1.39141976833344,7.85999917984009]}
+ACCEPTANCE PASS grab_release_gravity {"frozen":false,"held_sleeping":false,"position":[-11.0000028610229,0.535068511962891,7.86000204086304],"sleeping":false,"velocity":[0.00000225048097490799,0.000028264315915294,0.00000861228727444541]}
+ACCEPTANCE PASS weld_holds_under_gravity {"error":"","offset_error":0.000249385833740234}
+ACCEPTANCE PASS hinge_rotates_and_holds_anchor {"anchor_error":0.000730179250240326,"error":"","rotation":[0.0,0.0,-2.12553429603577]}
+ACCEPTANCE PASS save_written {"error":""}
+ACCEPTANCE PASS same_process_load {"error":""}
+ACCEPTANCE PASS restored_constraints {"count":2}
+ACCEPTANCE PASS loaded_weld_stays_fixed {"offset_error":0.0}
+ACCEPTANCE PASS loaded_hinge_still_moves {"anchor_error":0.0000928454610402696,"rotation_change":0.314123034477234}
+ACCEPTANCE PASS missing_asset_error_transaction {"error":"存档缺少以下本机资源：\n道具 missing:acceptance_asset\n请恢复 user://assets 中的资源副本。"}
+ACCEPTANCE_FINISHED initial failures=0

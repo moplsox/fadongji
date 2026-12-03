@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+AUTHOR_REVISION_PASS author_prop_fixture_crate_v1 checksum changed; size/origin preserved
+INVALID_ID_PASS GLB 的 fieldworks_id 无效；请使用英文字母、数字、短横线或下划线，不能填写路径。
+NO_MESH_PASS 文件没有网格。请确认 Blender 导出选项包含网格物体，而不只有空物体或灯光。
+DEFAULT_COLLISION_AND_NESTED_TRANSFORM_PASS visual=[P: (0.5, 1.9, 0.0), S: (1.0, 1.2, 2.0)] collision=[P: (0.5, 1.9, 0.0), S: (1.0, 1.2, 2.0)]
+FLAT_BOX_FALLBACK_PASS 道具网格近似平面，无法生成稳定凸包。请选择盒形碰撞，或在 Blender 中增加厚度。
+IMPORT_FIXTURES_PASS

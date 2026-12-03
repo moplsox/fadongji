@@ -1,0 +1,22 @@
+{
+  "checks": {
+    "bat_equipped": true,
+    "dismount_restores_same_bat": true,
+    "equipped_view_returns_on_foot": true,
+    "equipping_hides_grab_model": true,
+    "map_wall_blocks_contact": true,
+    "menu_hides_model_and_blocks_swing": true,
+    "mounted_hides_bat": true,
+    "player_is_hit_source": true,
+    "spawn_gura": true,
+    "summon_latias": true,
+    "three_swing_damage_once_each": true
+  },
+  "engine": "4.7.2-stable (official)",
+  "hp_after_hits": [
+    100,
+    82,
+    62,
+    36
+  ]
+}

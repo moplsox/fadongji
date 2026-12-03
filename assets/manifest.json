@@ -1,0 +1,100 @@
+{
+  "units": "meter",
+  "up_axis": "Y",
+  "map": {
+    "path": "maps/test_yard.glb",
+    "author_id": "test_yard_v1",
+    "spawn": [
+      0,
+      1.1,
+      10
+    ],
+    "ramp": {
+      "x": -7,
+      "z_bottom": 1,
+      "z_top": -5,
+      "height": 2.2,
+      "width": 4
+    },
+    "platform": {
+      "center": [
+        -7,
+        1.9,
+        -8
+      ],
+      "top": 2.2
+    },
+    "door": {
+      "x": 7.4,
+      "z": -8,
+      "width": 2.8,
+      "clearance": 2.7
+    }
+  },
+  "props": [
+    {
+      "path": "props/crate.glb",
+      "author_id": "crate_v1",
+      "size": [
+        1.1,
+        1.08,
+        1.1
+      ],
+      "collision": "box"
+    },
+    {
+      "path": "props/sphere.glb",
+      "author_id": "sphere_v1",
+      "size": [
+        1.05,
+        1.05,
+        1.05
+      ],
+      "collision": "convex"
+    },
+    {
+      "path": "props/plank.glb",
+      "author_id": "plank_v1",
+      "size": [
+        3.6,
+        0.198,
+        0.55
+      ],
+      "collision": "box",
+      "connection_points": [
+        [
+          -1.62,
+          0,
+          0
+        ],
+        [
+          1.62,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "path": "props/cylinder.glb",
+      "author_id": "cylinder_v1",
+      "size": [
+        0.738,
+        1.4,
+        0.738
+      ],
+      "collision": "convex",
+      "connection_points": [
+        [
+          0,
+          -0.7,
+          0
+        ],
+        [
+          0,
+          0.7,
+          0
+        ]
+      ]
+    }
+  ]
+}

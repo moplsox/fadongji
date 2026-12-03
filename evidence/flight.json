@@ -1,0 +1,60 @@
+{
+	"checks": [
+		{
+			"check": "real_latias_import",
+			"detail": "",
+			"passed": true
+		},
+		{
+			"check": "normal_summon",
+			"detail": "(230.0, 10.065, 246.0)",
+			"passed": true
+		},
+		{
+			"check": "physical_jump_onto_back",
+			"detail": "{ \"max_y\": 11.3209075927734, \"craft_position\": (230.0, 10.00091, 246.0), \"player\": (230.0, 11.32091, 246.0) }",
+			"passed": true
+		},
+		{
+			"check": "ground_tool_hidden_in_flight",
+			"detail": "third person",
+			"passed": true
+		},
+		{
+			"check": "accelerating_takeoff",
+			"detail": "{ \"speed\": 19.280925, \"height\": 15.0040912628174 }",
+			"passed": true
+		},
+		{
+			"check": "bank_turn_with_inertia",
+			"detail": "{ \"bank_rad\": -1.2, \"yaw_change\": 0.49742325746303, \"slip\": 0.25338965857112 }",
+			"passed": true
+		},
+		{
+			"check": "menu_blocks_flight_input",
+			"detail": "(230.8434, 20.19607, 223.1669)",
+			"passed": true
+		},
+		{
+			"check": "restore_pilot_airborne",
+			"detail": "",
+			"passed": true
+		},
+		{
+			"check": "descent_and_ground_collision",
+			"detail": "(257.1237, 10.01424, 192.073)",
+			"passed": true
+		},
+		{
+			"check": "dismount_walk_camera",
+			"detail": "(257.8435, 10.11022, 192.9544)",
+			"passed": true
+		},
+		{
+			"check": "mounted_weapon_visibility",
+			"detail": "mounted hides both; dismount shows equipped bat",
+			"passed": true
+		}
+	],
+	"failures": 0
+}

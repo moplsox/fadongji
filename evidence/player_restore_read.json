@@ -1,0 +1,61 @@
+{
+	"checks": [
+		{
+			"check": "previous_process_slots",
+			"detail": "",
+			"passed": true
+		},
+		{
+			"check": "saved_pose_immediate_marked",
+			"detail": "{ \"health\": 100, \"position\": [-8.0, -0.0244140625, 8.0], \"yaw\": 0.74000000953674, \"pitch\": 0.41 }",
+			"passed": true
+		},
+		{
+			"check": "saved_pose_after_physics_marked",
+			"detail": "{ \"health\": 100, \"position\": [-8.0, -0.0244140625, 8.0], \"yaw\": 0.74000000953674, \"pitch\": 0.41 }",
+			"passed": true
+		},
+		{
+			"check": "saved_pose_immediate_unmarked",
+			"detail": "{ \"health\": 100, \"position\": [6.0, -0.02421873807907, 8.0], \"yaw\": -1.08000004291534, \"pitch\": -0.32 }",
+			"passed": true
+		},
+		{
+			"check": "fallback_anchor_does_not_teleport",
+			"detail": "{ \"health\": 100, \"position\": [6.0, -0.02421873807907, 8.0], \"yaw\": -1.08000004291534, \"pitch\": -0.32 }",
+			"passed": true
+		},
+		{
+			"check": "manual_respawn_uses_unmarked_map_anchor",
+			"detail": "(0.0, 0.15, 0.0)",
+			"passed": true
+		},
+		{
+			"check": "consecutive_load_last_pose_immediate",
+			"detail": "{ \"health\": 100, \"position\": [-8.0, -0.0244140625, 8.0], \"yaw\": 0.74000000953674, \"pitch\": 0.41 }",
+			"passed": true
+		},
+		{
+			"check": "stale_fallback_cannot_move_player_or_spawn",
+			"detail": "(0.0, 0.25, 9.0)",
+			"passed": true
+		},
+		{
+			"check": "new_map_places_at_spawn",
+			"detail": "(0.0, 0.25, 9.0)",
+			"passed": true
+		},
+		{
+			"check": "saved_flight_immediate",
+			"detail": "",
+			"passed": true
+		},
+		{
+			"check": "restored_flight_continues",
+			"detail": "(0.0, 8.790667, -11.43674)",
+			"passed": true
+		}
+	],
+	"passed": true,
+	"phase": "read"
+}

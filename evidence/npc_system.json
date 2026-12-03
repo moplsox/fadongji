@@ -1,0 +1,129 @@
+{
+	"checks": [
+		{
+			"check": "import gawr_gura",
+			"detail": "",
+			"passed": true
+		},
+		{
+			"check": "import pomni-no-labels",
+			"detail": "",
+			"passed": true
+		},
+		{
+			"check": "import naotas_bat_from_flcl_pbr",
+			"detail": "",
+			"passed": true
+		},
+		{
+			"check": "spawn Gura with legacy requested weapon",
+			"detail": "",
+			"passed": true
+		},
+		{
+			"check": "Gura walked on ground",
+			"detail": 1.04244816303253,
+			"passed": true
+		},
+		{
+			"check": "Gura leg bone animated",
+			"detail": 0.418878048658371,
+			"passed": true
+		},
+		{
+			"check": "Gura always has empty hands",
+			"detail": "",
+			"passed": true
+		},
+		{
+			"check": "spawn Pomni",
+			"detail": "",
+			"passed": true
+		},
+		{
+			"check": "Pomni can wield the bat",
+			"detail": "",
+			"passed": true
+		},
+		{
+			"check": "external animation imported",
+			"detail": "",
+			"passed": true
+		},
+		{
+			"check": "Pomni external clip has bone tracks",
+			"detail": 46,
+			"passed": true
+		},
+		{
+			"check": "animation cache exists",
+			"detail": "",
+			"passed": true
+		},
+		{
+			"check": "Pomni knee animated",
+			"detail": 0.349065512418747,
+			"passed": true
+		},
+		{
+			"check": "unarmed punch reaches forward",
+			"detail": 0.525901317596436,
+			"passed": true
+		},
+		{
+			"check": "Gura punch deals eight damage",
+			"detail": {
+				"after": 92,
+				"before": 100
+			},
+			"passed": true
+		},
+		{
+			"check": "snapshot includes hp and weapon",
+			"detail": "",
+			"passed": true
+		},
+		{
+			"check": "NPC restore discards missing legacy Gura bat",
+			"detail": "",
+			"passed": true
+		},
+		{
+			"check": "restored hp and imported animation",
+			"detail": "",
+			"passed": true
+		},
+		{
+			"check": "defeated actor removed",
+			"detail": "",
+			"passed": true
+		},
+		{
+			"check": "FPS swing hits actual Gura",
+			"detail": 82,
+			"passed": true
+		},
+		{
+			"check": "unarmed Gura retaliates against player",
+			"detail": 92,
+			"passed": true
+		},
+		{
+			"check": "menu blocks NPC movement and damage",
+			"detail": "",
+			"passed": true
+		},
+		{
+			"check": "NPC hit depletes HP and player respawns",
+			"detail": 100,
+			"passed": true
+		},
+		{
+			"check": "revived player has no attacker",
+			"detail": "",
+			"passed": true
+		}
+	],
+	"engine": "4.7.2-stable (official)",
+	"failures": 0
+}

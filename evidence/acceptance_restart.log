@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ACCEPTANCE PASS source_files_absent {}
+ACCEPTANCE PASS restart_load_cached_glb {"error":""}
+ACCEPTANCE PASS restart_all_instances {"actual":12,"expected":12.0}
+ACCEPTANCE PASS restart_constraints {"actual":2,"expected":2.0}
+ACCEPTANCE PASS loaded_weld_stays_fixed {"offset_error":0.0}
+ACCEPTANCE PASS loaded_hinge_still_moves {"anchor_error":0.0000928454610402696,"rotation_change":0.314123034477234}
+ACCEPTANCE_FINISHED restart failures=0

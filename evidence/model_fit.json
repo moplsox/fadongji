@@ -1,0 +1,47 @@
+{
+	"checks": {
+		"gawr_gura.glb_box_floor": {
+			"bounds_m": "[P: (-0.570608, -0.81, -0.32762), S: (1.141216, 1.62, 0.65524)]",
+			"passed": true,
+			"sole_height_m": -0.00816506147384644,
+			"up_dot": 1.0,
+			"vel": 0.0000448811333626509
+		},
+		"gawr_gura.glb_convex_floor": {
+			"bounds_m": "[P: (-0.570608, -0.81, -0.32762), S: (1.141216, 1.62, 0.65524)]",
+			"passed": true,
+			"sole_height_m": -0.00657159090042114,
+			"up_dot": 0.999999344348907,
+			"vel": 0.0228824857622385
+		},
+		"inverted_humanoid_skeleton": {
+			"passed": true,
+			"up_after": "(-0.055089, 0.998481, 0.0)",
+			"up_before": "(-0.055089, -0.998481, -0.0)"
+		},
+		"latias.glb_box_floor": {
+			"bounds_m": "[P: (-1.447778, -0.961291, -1.671414), S: (2.895556, 1.922583, 3.342827)]",
+			"passed": true,
+			"sole_height_m": -0.00817209482192993,
+			"up_dot": 1.0,
+			"vel": 0.0000557639068574645
+		},
+		"latias.glb_convex_floor": {
+			"bounds_m": "[P: (-1.447778, -0.961291, -1.671414), S: (2.895556, 1.922583, 3.342827)]",
+			"passed": true,
+			"sole_height_m": -0.00818318128585815,
+			"up_dot": 0.999849498271942,
+			"vel": 0.00619609048590064
+		},
+		"latias_head_to_tail_axis": {
+			"passed": true,
+			"tail_to_head": "(-0.0, 0.091465, -0.995808)"
+		},
+		"manual_flip_after_restart": {
+			"passed": true,
+			"tail_to_head": "(-0.0, -0.091465, 0.995808)"
+		}
+	},
+	"failures": 0,
+	"godot": "4.7.2-stable (official)"
+}

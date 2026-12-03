@@ -1,0 +1,21 @@
+# 造物场 v0.2.1 验收记录
+
+在 Linux 上使用 Godot 4.7.2 Compatibility。游戏入口测试运行主场景和实际物理模拟。随附的工作台、存档列表和飞行截图均在游戏的图形模式下渲染，工作台测试通过 Godot 文件选择器的选中文件信号和工作台按钮进入实际加载代码。macOS 尚待实机验证。
+
+| 记录 | 验证的交互 |
+|---|---|
+| [十个地点新建](checkpoint_create.json) · [重启逐档读取](checkpoint_reload.json) | 对十个不同位置/视角输入同一个中文名，逐档读回并推进物理模拟。覆盖第 5 个槽，核对其余 9 个文件逐字不变及备份的原始坐标。 |
+| [徒步保存](player_restore_write.json) · [徒步位置恢复](player_restore_read.json) | 带出生标记与无标记地图、连续切换地图、手动重生和骑乘读档。核对加载当帧和 24 个物理帧后的位置、朝向、俯仰。 |
+| [存档界面](save_slots_ui.json) · [槽位读写](save_slots_result.log) | 从暂停页按钮新建 26 个独立存档，长列表可滚动，单独选档覆盖。另测同名、空名、中文长名、排序、备份和无效写入。 |
+| [Gura 和 Pomni 的装备](loadout_ui.json) | 改选 Gura 时锁定徒手，改回 Pomni 后可以继续选用球棒。原有 Gura 持棒的存档会以徒手恢复。 |
+| [模型接地与朝向](model_fit.json) | 实际 Gura 与 Latias 分别以盒形、凸包丢落。Gura 的可见脚底与地面相差不足 1 cm，Latias 静止后保持正向。另用倒置人形骨架验证自动转正，重新打开本地资源库后手动翻转仍生效。Smoller 的上传原件超过 32 MiB 传输上限，本次未能实测。 |
+| [从工作台导入四个模型](role_entry.json) · [退出后重启](role_restart.json) | 在新建试验场中装备、召唤、生成两个 NPC，登上 Latias 起飞，并在空中保存。移走四个临时原始 GLB，完全退出。第二个进程从主菜单读档，恢复骑乘、速度、同一武器以及两名角色。另验证无效 NPC 模型不会替换正在游玩的世界。 |
+| [飞行](flight.json) | 使用移动键和跳跃键登上真实 Latias。起飞、加速、压坡时的航向变化与速度滞后、下降着陆、离机、飞行读档和第一人称装备显隐均通过。 |
+| [球棒](melee.json) | 实际 Naota 连续三次命中 Gura，生命值依次为 100、82、62、36。地图墙体遮挡生效，菜单不能挥击，驾驶时球棒隐藏，下机恢复。 |
+| [NPC](npc_system.json) · [独立动作包](motion_pack.json) | 骨骼关节随动作转动，持棒模型跟随手骨。实测 Gura 用右拳攻击 NPC 和反击玩家，命中后 100 HP 降至 92。Pomni 仍可持棒。另验收生命耗尽重生、暂停、击败、恢复 NPC 生命与装备。两名角色均能使用随包的招手待机和快步走。 |
+| [存档兼容](save_roles.log) | 旧版存档补齐新字段，缺失的引用逐个报出。非法生命值和重复骑乘记录不会覆盖有效存档。 |
+| [初次运行](acceptance_initial.json) · [第二次启动](acceptance_restart.json) · [导入夹具](import_fixtures.log) | 原沙盒 36 项主入口断言和 6 项重启断言通过。覆盖上坡、楼梯、门洞、抓取遇墙、堆叠、撤销、铰链/焊接和失效输入。移走基础示例的原始 GLB 后恢复地图、12 个道具和两个可工作的连接。 |
+
+**游戏画面**　[独立存档与覆写确认](save_slots_ui.jpg) · [Latias 穿越飞行试验场](latias_flight.jpg) · [徒步、NPC 与球棒](roles_on_foot.jpg) · [NPC 工作台](roles_library.jpg) · [导入的基础地图](imported_map.jpg) · [道具预览](prop_library.jpg)
+
+在工程根目录运行 `sh tools/run_acceptance.sh` 可重现各项物理与导入测试。脚本建立独立工程副本和本地测试存档。Mac 上可在命令前设置 `GODOT_BIN=/Applications/Godot.app/Contents/MacOS/Godot`。

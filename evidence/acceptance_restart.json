@@ -1,0 +1,51 @@
+{
+	"checks": [
+		{
+			"check": "source_files_absent",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "restart_load_cached_glb",
+			"details": {
+				"error": ""
+			},
+			"passed": true
+		},
+		{
+			"check": "restart_all_instances",
+			"details": {
+				"actual": 12,
+				"expected": 12.0
+			},
+			"passed": true
+		},
+		{
+			"check": "restart_constraints",
+			"details": {
+				"actual": 2,
+				"expected": 2.0
+			},
+			"passed": true
+		},
+		{
+			"check": "loaded_weld_stays_fixed",
+			"details": {
+				"offset_error": 0.0
+			},
+			"passed": true
+		},
+		{
+			"check": "loaded_hinge_still_moves",
+			"details": {
+				"anchor_error": 0.0000928454610402696,
+				"rotation_change": 0.314123034477234
+			},
+			"passed": true
+		}
+	],
+	"engine": "4.7.2-stable (official)",
+	"failures": 0,
+	"phase": "restart",
+	"timestamp_utc": "2026-12-03T07:35:09"
+}

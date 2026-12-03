@@ -1,0 +1,341 @@
+{
+	"checks": [
+		{
+			"check": "builtin_player_ground",
+			"details": {
+				"position": [
+					0.0,
+					-0.0112499967217445,
+					9.0
+				]
+			},
+			"passed": true
+		},
+		{
+			"check": "builtin_walk_up_ramp",
+			"details": {
+				"position": [
+					-6.0,
+					2.04613375663757,
+					-9.81370067596436
+				]
+			},
+			"passed": true
+		},
+		{
+			"check": "runtime_import_map",
+			"details": {
+				"error": "",
+				"id": "author_map_test_yard_v1"
+			},
+			"passed": true
+		},
+		{
+			"check": "imported_spawn_lands",
+			"details": {
+				"position": [
+					0.0,
+					-0.0248483829200268,
+					10.0
+				]
+			},
+			"passed": true
+		},
+		{
+			"check": "imported_walk_up_ramp",
+			"details": {
+				"position": [
+					-7.00124645233154,
+					2.19875001907349,
+					-7.19275617599487
+				]
+			},
+			"passed": true
+		},
+		{
+			"check": "imported_stairs_route",
+			"details": {
+				"position": [
+					5.0,
+					1.59711980819702,
+					-4.60173845291138
+				]
+			},
+			"passed": true
+		},
+		{
+			"check": "imported_door_clearance",
+			"details": {
+				"position": [
+					7.40027713775635,
+					-0.00132426293566823,
+					-9.99854850769043
+				]
+			},
+			"passed": true
+		},
+		{
+			"check": "fall_returns_to_spawn",
+			"details": {
+				"position": [
+					0.0,
+					-0.0248483829200268,
+					10.0
+				]
+			},
+			"passed": true
+		},
+		{
+			"check": "runtime_import_crate",
+			"details": {
+				"error": "",
+				"id": "author_prop_crate_v1"
+			},
+			"passed": true
+		},
+		{
+			"check": "runtime_import_sphere",
+			"details": {
+				"error": "",
+				"id": "author_prop_sphere_v1"
+			},
+			"passed": true
+		},
+		{
+			"check": "runtime_import_plank",
+			"details": {
+				"error": "",
+				"id": "author_prop_plank_v1"
+			},
+			"passed": true
+		},
+		{
+			"check": "runtime_import_cylinder",
+			"details": {
+				"error": "",
+				"id": "author_prop_cylinder_v1"
+			},
+			"passed": true
+		},
+		{
+			"check": "corrupt_import_transaction",
+			"details": {
+				"error": "文件不是完整的 glTF 2.0 GLB，可能已损坏或被截断。"
+			},
+			"passed": true
+		},
+		{
+			"check": "independent_instances",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "ground_stack",
+			"details": {
+				"bottom": [
+					1.99642705917358,
+					0.534356534481049,
+					6.00432014465332
+				],
+				"top": [
+					1.90722799301147,
+					1.60377907752991,
+					6.09248828887939
+				]
+			},
+			"passed": true
+		},
+		{
+			"check": "platform_stack",
+			"details": {
+				"bottom": [
+					10.0011682510376,
+					1.73579907417297,
+					5.00087785720825
+				],
+				"top": [
+					10.018627166748,
+					2.81558132171631,
+					5.01130723953247
+				]
+			},
+			"passed": true
+		},
+		{
+			"check": "convex_sphere_ground",
+			"details": {
+				"position": [
+					5.00079774856567,
+					0.520713925361633,
+					8.00080108642578
+				]
+			},
+			"passed": true
+		},
+		{
+			"check": "scaled_box_plank_ground",
+			"details": {
+				"position": [
+					4.99999952316284,
+					0.0442519783973694,
+					10.0
+				],
+				"scale_meta": 0.5
+			},
+			"passed": true
+		},
+		{
+			"check": "freeze_key_releases_grab",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "undo_freeze",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "copy_placement_preview",
+			"details": {
+				"position": [
+					10.0,
+					0.551999926567078,
+					10.0
+				],
+				"valid": true
+			},
+			"passed": true
+		},
+		{
+			"check": "place_copy_instance",
+			"details": {
+				"after": 8,
+				"before": 7
+			},
+			"passed": true
+		},
+		{
+			"check": "delete_instance",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "undo_delete_restores_id",
+			"details": {
+				"id": "p_181a424_11"
+			},
+			"passed": true
+		},
+		{
+			"check": "undo_placement",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "menu_blocks_movement",
+			"details": {
+				"distance": 0.0
+			},
+			"passed": true
+		},
+		{
+			"check": "grab_wall_blocks",
+			"details": {
+				"minimum_z": 7.85910177230835,
+				"released_position": [
+					-11.0,
+					1.39141976833344,
+					7.85999917984009
+				]
+			},
+			"passed": true
+		},
+		{
+			"check": "grab_release_gravity",
+			"details": {
+				"frozen": false,
+				"held_sleeping": false,
+				"position": [
+					-11.0000028610229,
+					0.535068511962891,
+					7.86000204086304
+				],
+				"sleeping": false,
+				"velocity": [
+					0.00000225048097490799,
+					0.000028264315915294,
+					0.00000861228727444541
+				]
+			},
+			"passed": true
+		},
+		{
+			"check": "weld_holds_under_gravity",
+			"details": {
+				"error": "",
+				"offset_error": 0.000249385833740234
+			},
+			"passed": true
+		},
+		{
+			"check": "hinge_rotates_and_holds_anchor",
+			"details": {
+				"anchor_error": 0.000730179250240326,
+				"error": "",
+				"rotation": [
+					0.0,
+					0.0,
+					-2.12553429603577
+				]
+			},
+			"passed": true
+		},
+		{
+			"check": "save_written",
+			"details": {
+				"error": ""
+			},
+			"passed": true
+		},
+		{
+			"check": "same_process_load",
+			"details": {
+				"error": ""
+			},
+			"passed": true
+		},
+		{
+			"check": "restored_constraints",
+			"details": {
+				"count": 2
+			},
+			"passed": true
+		},
+		{
+			"check": "loaded_weld_stays_fixed",
+			"details": {
+				"offset_error": 0.0
+			},
+			"passed": true
+		},
+		{
+			"check": "loaded_hinge_still_moves",
+			"details": {
+				"anchor_error": 0.0000928454610402696,
+				"rotation_change": 0.314123034477234
+			},
+			"passed": true
+		},
+		{
+			"check": "missing_asset_error_transaction",
+			"details": {
+				"error": "存档缺少以下本机资源：\n道具 missing:acceptance_asset\n请恢复 user://assets 中的资源副本。"
+			},
+			"passed": true
+		}
+	],
+	"engine": "4.7.2-stable (official)",
+	"failures": 0,
+	"phase": "initial",
+	"timestamp_utc": "2026-12-03T07:35:05"
+}

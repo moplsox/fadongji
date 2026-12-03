@@ -1,0 +1,52 @@
+{
+	"checks": [
+		{
+			"check": "spawn gawr_gura",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "gawr_gura / idle_wave",
+			"details": {
+				"bone": "elbow_r",
+				"rotation_change_radians": 1.13670480251312,
+				"tracks": 5
+			},
+			"passed": true
+		},
+		{
+			"check": "gawr_gura / walk_brisk",
+			"details": {
+				"bone": "leg_l",
+				"rotation_change_radians": 0.977384269237518,
+				"tracks": 7
+			},
+			"passed": true
+		},
+		{
+			"check": "spawn pomni-no-labels",
+			"details": {},
+			"passed": true
+		},
+		{
+			"check": "pomni-no-labels / idle_wave",
+			"details": {
+				"bone": "elbow_r",
+				"rotation_change_radians": 1.13670480251312,
+				"tracks": 5
+			},
+			"passed": true
+		},
+		{
+			"check": "pomni-no-labels / walk_brisk",
+			"details": {
+				"bone": "leg_l",
+				"rotation_change_radians": 0.977383673191071,
+				"tracks": 7
+			},
+			"passed": true
+		}
+	],
+	"engine": "4.7.2-stable (official)",
+	"failures": 0
+}

@@ -1,0 +1,31 @@
+{
+	"checks": [
+		{
+			"check": "save_qa_player_pose_a",
+			"detail": "{ \"health\": 100, \"position\": [-8.0, -0.0244140625, 8.0], \"yaw\": 0.74000000953674, \"pitch\": 0.41 }",
+			"passed": true
+		},
+		{
+			"check": "unmarked_map",
+			"detail": "author_map_test_yard_v2",
+			"passed": true
+		},
+		{
+			"check": "save_qa_player_pose_b",
+			"detail": "{ \"health\": 100, \"position\": [6.0, -0.02421873807907, 8.0], \"yaw\": -1.08000004291534, \"pitch\": -0.32 }",
+			"passed": true
+		},
+		{
+			"check": "spawn_vehicle",
+			"detail": "",
+			"passed": true
+		},
+		{
+			"check": "save_airborne",
+			"detail": "(0.0, 5.684256, -7.532825)",
+			"passed": true
+		}
+	],
+	"passed": true,
+	"phase": "write"
+}
