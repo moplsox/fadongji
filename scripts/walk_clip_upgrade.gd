@@ -1,0 +1,68 @@
+extends RefCounted
+## v0.3.0 saved retargeted tracks without identifying the source GLB.
+
+const LEGACY := "res://assets/compatibility/walk_brisk_v030.glb"
+const LEGACY_SHA256 := "0f21acd09b8f893c04345fcb644a0ccb2b927a0ea87e94a07b982d7aa2552cb3"
+const CURRENT := "res://samples/motions/walk_brisk.glb"
+
+static func upgrade(rig: Node3D, cached: Animation, path: String) -> Animation:
+	if not cached or cached.has_meta("source_glb_sha256"):
+		return cached
+	if not is_equal_approx(cached.length, 0.8) or cached.loop_mode != Animation.LOOP_LINEAR:
+		return cached
+	if cached.get_track_count() > 7 or cached.get_track_count() == 0:
+		return cached
+	# A local project can contain edited sample files. Only use the two
+	# shipped files as a reference for upgrading an unlabelled cache.
+	if FileAccess.get_sha256(LEGACY) != LEGACY_SHA256 or FileAccess.get_sha256(CURRENT) != rig.BRISK_SHA256:
+		return cached
+	var old := _read_motion(rig, LEGACY)
+	if not old or not _same_motion(cached, old):
+		return cached
+	var updated := _read_motion(rig, CURRENT)
+	if not updated:
+		return cached
+	updated.set_meta("source_glb_sha256", rig.BRISK_SHA256)
+	var pending := path.get_basename() + ".upgrade.tmp.res"
+	if ResourceSaver.save(updated, pending) != OK or DirAccess.rename_absolute(pending, path) != OK:
+		if FileAccess.file_exists(pending): DirAccess.remove_absolute(pending)
+	return updated
+
+static func _read_motion(rig: Node3D, path: String) -> Animation:
+	if not FileAccess.file_exists(path):
+		return null
+	var document := GLTFDocument.new()
+	var state := GLTFState.new()
+	if document.append_from_buffer(FileAccess.get_file_as_bytes(path), "", state) != OK:
+		return null
+	var scene := document.generate_scene(state) as Node3D
+	if not scene:
+		return null
+	rig.add_child(scene)
+	var animation: Animation = rig.retarget(scene, "walk", path == CURRENT)
+	scene.free()
+	return animation
+
+static func _same_motion(left: Animation, right: Animation) -> bool:
+	if left.get_track_count() != right.get_track_count():
+		return false
+	for track in right.get_track_count():
+		var other := left.find_track(right.track_get_path(track), Animation.TYPE_ROTATION_3D)
+		if other < 0 or left.track_get_key_count(other) != right.track_get_key_count(track):
+			return false
+		if not left.track_is_enabled(other) or left.track_get_interpolation_type(other) != right.track_get_interpolation_type(track):
+			return false
+		if left.track_get_interpolation_loop_wrap(other) != right.track_get_interpolation_loop_wrap(track):
+			return false
+		for key in right.track_get_key_count(track):
+			if not is_equal_approx(left.track_get_key_time(other, key), right.track_get_key_time(track, key)):
+				return false
+			if not is_equal_approx(left.track_get_key_transition(other,key), right.track_get_key_transition(track,key)):
+				return false
+			var a: Quaternion = left.track_get_key_value(other, key)
+			var b: Quaternion = right.track_get_key_value(track, key)
+			# A quaternion and its negation represent the same rotation.
+			if a.dot(b) < 0: a = -a
+			if not a.is_equal_approx(b):
+				return false
+	return true

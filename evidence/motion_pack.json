@@ -6,20 +6,46 @@
 			"passed": true
 		},
 		{
+			"check": "gawr_gura / default patrol",
+			"details": {
+				"left_step_opposite_hand": true,
+				"left_wrist_range_m": 0.439424514770508,
+				"maximum_wrist_sideways_from_shoulder_m": 0.0919370651245117,
+				"minimum_wrist_below_shoulder_m": 0.375297844409943,
+				"right_step_opposite_hand": true,
+				"right_wrist_range_m": 0.439426898956299,
+				"travel_m": 1.39582252502441,
+				"walk_frames": 134
+			},
+			"passed": true
+		},
+		{
 			"check": "gawr_gura / idle_wave",
 			"details": {
-				"bone": "elbow_r",
-				"rotation_change_radians": 1.13670480251312,
+				"elbow_rotation_radians": 1.13670480251312,
 				"tracks": 5
 			},
 			"passed": true
 		},
 		{
-			"check": "gawr_gura / walk_brisk",
+			"check": "gawr_gura / walk_brisk imported",
 			"details": {
-				"bone": "leg_l",
-				"rotation_change_radians": 0.977384269237518,
-				"tracks": 7
+				"length": 0.800000011920929,
+				"tracks": 9
+			},
+			"passed": true
+		},
+		{
+			"check": "gawr_gura / brisk patrol",
+			"details": {
+				"left_step_opposite_hand": true,
+				"left_wrist_range_m": 0.551536560058594,
+				"maximum_wrist_sideways_from_shoulder_m": 0.0680150985717773,
+				"minimum_wrist_below_shoulder_m": 0.349107205867767,
+				"right_step_opposite_hand": true,
+				"right_wrist_range_m": 0.551536083221436,
+				"travel_m": 1.03122866153717,
+				"walk_frames": 99
 			},
 			"passed": true
 		},
@@ -29,20 +55,46 @@
 			"passed": true
 		},
 		{
+			"check": "pomni-no-labels / default patrol",
+			"details": {
+				"left_step_opposite_hand": true,
+				"left_wrist_range_m": 0.284606456756592,
+				"maximum_wrist_sideways_from_shoulder_m": 0.0720853805541992,
+				"minimum_wrist_below_shoulder_m": 0.283517718315125,
+				"right_step_opposite_hand": true,
+				"right_wrist_range_m": 0.277866363525391,
+				"travel_m": 1.39582252502441,
+				"walk_frames": 134
+			},
+			"passed": true
+		},
+		{
 			"check": "pomni-no-labels / idle_wave",
 			"details": {
-				"bone": "elbow_r",
-				"rotation_change_radians": 1.13670480251312,
+				"elbow_rotation_radians": 1.13670480251312,
 				"tracks": 5
 			},
 			"passed": true
 		},
 		{
-			"check": "pomni-no-labels / walk_brisk",
+			"check": "pomni-no-labels / walk_brisk imported",
 			"details": {
-				"bone": "leg_l",
-				"rotation_change_radians": 0.977383673191071,
-				"tracks": 7
+				"length": 0.800000011920929,
+				"tracks": 9
+			},
+			"passed": true
+		},
+		{
+			"check": "pomni-no-labels / brisk patrol",
+			"details": {
+				"left_step_opposite_hand": true,
+				"left_wrist_range_m": 0.418160438537598,
+				"maximum_wrist_sideways_from_shoulder_m": 0.0535907745361328,
+				"minimum_wrist_below_shoulder_m": 0.267381370067596,
+				"right_step_opposite_hand": true,
+				"right_wrist_range_m": 0.423556804656982,
+				"travel_m": 1.03122866153717,
+				"walk_frames": 99
 			},
 			"passed": true
 		}

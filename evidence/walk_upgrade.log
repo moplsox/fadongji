@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WALK_UPGRADE gawr_gura prepare NPC true
+WALK_UPGRADE gawr_gura write old cache true
+WALK_UPGRADE gawr_gura restore saved NPC true
+WALK_UPGRADE gawr_gura upgrade playing and stored clips true
+WALK_UPGRADE gawr_gura write personalized cache true
+WALK_UPGRADE gawr_gura keep customized motion on spawn true
+WALK_UPGRADE pomni-no-labels prepare NPC true
+WALK_UPGRADE pomni-no-labels write old cache true
+WALK_UPGRADE pomni-no-labels restore saved NPC true
+WALK_UPGRADE pomni-no-labels upgrade playing and stored clips true
+WALK_UPGRADE pomni-no-labels write personalized cache true
+WALK_UPGRADE pomni-no-labels keep customized motion on spawn true

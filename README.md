@@ -1,4 +1,4 @@
-# 造物场 · Fieldworks v0.3.0
+# 造物场 · Fieldworks v0.3.1
 
 桌面单人物理沙盒，包含飞行载具、可切换驾驶视角的汽车、第一人称射击与近战，以及骨骼 NPC。Godot 4.x / GDScript / Compatibility。试验场和基础道具由项目生成，扩展示例使用本次提供的模型。内置场景可以直接玩；自己的 Blender 地图和模型通过**运行中的文件选择器**导入，无需添加到编辑器或重新打包。
 
@@ -27,7 +27,7 @@
 | 驾驶 Candy Kart | Q → 载具 → 地面汽车，选择随附的 Candy Kart，点「召唤汽车」。在车旁按 E 上车，W 加速，S 减速至倒车，A/D 转向，空格刹车。V 可在行驶中切换车内和第三人称，鼠标环顾，E 下车。内置试验场南侧有橙色门架，沿引道可进入椭圆环路。 |
 | 骑 Latias | 载具页选择 Latias 示例并召唤。朝它移动，按空格跳到背上，登乘后再按一次空格起飞。鼠标控制俯仰和转向，A/D 压坡转弯，W/S 增减油门，E 离开。低速会下沉，接触平坦地面后可重新起飞。朝起点前方的橙色门架飞，可以找到有编号的降落跑道。 |
 | 使用 Naota 球棒 | 武器页导入或选择 `naotas_bat_from_flcl_pbr.glb` 并装备。左键挥击，在当前动作中继续点击可衔接横挥、回挥、下挥。瞄准近处 NPC 可命中。按 1 收起并切回抓取。 |
-| 生成 Gura / Pomni | NPC 页选择模型后生成。Gura 固定空手，靠近目标时挥拳，被玩家击中后也会还手。Pomni 可选择徒手或装备导入的球棒。玩家生命耗尽会回到出生点。 |
+| 生成 Gura / Pomni | 在 Q 工作台的 NPC 页选择模型后生成。角色巡逻时会略微屈肘，左脚迈出时右臂前摆。Gura 固定空手，靠近目标时挥拳，被玩家击中后也会还手。Pomni 可选择徒手或装备导入的球棒。玩家生命耗尽会回到出生点。 |
 | 载入动作 | NPC 页选择目标模型与动作槽，再选含骨骼动画的 GLB。Gura 使用专用挥拳动作，可替换待机、行走和受击。四个默认动作开箱可用。动作选择器首次打开 `samples/motions/`，可将 `idle_wave.glb` 放入待机槽、`walk_brisk.glb` 放入行走槽。两份动作均已在 Gura 与 Pomni 上实测。外部动作需要可匹配的骨骼旋转轨道。 |
 | 调整倒置模型 | 道具页查看预览。使用 X/Y/Z 的 90° 校准按钮，可组合或连点两次翻转 180°，也可复位。校准保存在本机资源索引，影响新放置的模型和下次读档。 |
 
@@ -98,7 +98,7 @@ blender --background --python tools/generate_assets.py -- --output .
 /Applications/Blender.app/Contents/MacOS/Blender --background --python tools/generate_assets.py -- --output .
 ```
 
-动作样本由 Python 3 标准库生成。运行 `python3 tools/generate_motions.py` 可重新制作招手和快步两个 GLB。
+动作样本由 Python 3 标准库生成。运行 `python3 tools/generate_motions.py` 可重新制作招手和快步两个 GLB。v0.3.1 调整了默认巡逻和随附的快步动作。之前用过随附快步的角色，下次生成或读档时会自动使用新版。玩家自行导入的其他动作继续按原设置播放。
 
 以后可继续修改同一脚本/源文件，重新导出并走游戏的正常导入流程。源文件目录含 `.gdignore`，防止 Godot 编辑器额外调用 Blender 转换制作源。Noto 中文字体许可随附于 `assets/fonts/LICENSE.txt`。
 
@@ -114,7 +114,9 @@ v0.2.1 在游戏中连续新建了 26 个槽位，包含空名和重名。另一
 
 v0.3 通过上传的两个真实 GLB 验证点射/连发、墙面遮挡、NPC 受击、装填、加速/倒车、坡道、撞墙、推动木箱和行驶中切换视角。图形模式捕获了枪口和世界空间里的光迹，音频测试从混音器读取到射击、空仓和两段换弹的非静音 PCM。另在驾驶位持枪保存并移走原始测试输入，重开后返回车内，原弹量可继续使用。详细结果和画面见 [验收记录](evidence/README.md)。
 
-复现完整验收（需要 Python 3，在独立用户数据目录进行）：
+v0.3.1 从工作台生成了 Gura 和 Pomni，分别观察默认巡逻，再通过动作选择器载入随附的快步。按角色自身朝向测量，一个完整周期内，两人的手腕前后摆幅在默认巡逻时约为 44 和 28 厘米，快步时约为 55 和 42 厘米。两种步态均验证了左右手随对侧腿交替前摆。[巡逻实录](evidence/walk_cycle.gif) · [逐项数据](evidence/motion_pack.json)
+
+可用 Python 3 和以下命令在独立用户数据目录复现完整验收。
 
 ```sh
 GODOT_BIN=/Applications/Godot.app/Contents/MacOS/Godot sh tools/run_acceptance.sh

@@ -27,15 +27,6 @@ WAVE = {
     "Forearm.R": [(0,0,0), (-12,2,-38), (-15,2,-70), (-12,2,-32), (-15,2,-70), (-12,2,-38), (0,0,0)],
     "Hand.R": [(0,0,0), (0,0,0), (5,0,-12), (-5,0,12), (5,0,-12), (0,0,0), (0,0,0)],
 }
-BRISK = {
-    "Leg.L": [(-27,0,0), (-4,0,0), (29,0,0), (2,0,0), (-27,0,0)],
-    "Leg.R": [(29,0,0), (2,0,0), (-27,0,0), (-4,0,0), (29,0,0)],
-    "Knee.L": [(15,0,0), (4,0,0), (8,0,0), (36,0,0), (15,0,0)],
-    "Knee.R": [(8,0,0), (36,0,0), (15,0,0), (4,0,0), (8,0,0)],
-    "Arm.L": [(16,0,0), (0,0,0), (-16,0,0), (0,0,0), (16,0,0)],
-    "Arm.R": [(-16,0,0), (0,0,0), (16,0,0), (0,0,0), (-16,0,0)],
-    "Spine": [(3,5,0), (4,0,0), (3,-5,0), (4,0,0), (3,5,0)],
-}
 
 
 def quaternion(euler):
@@ -46,7 +37,47 @@ def quaternion(euler):
             cx*cy*sz - sx*sy*cz, cx*cy*cz + sx*sy*sz)
 
 
-def export(name, times, tracks):
+def multiply(a, b):
+    """Compose rotations in glTF's (x, y, z, w) quaternion order."""
+    x, y, z, w = a
+    u, v, t, h = b
+    return (w*u + x*h + y*t - z*v, w*v - x*t + y*h + z*u,
+            w*t + x*v - y*u + z*h, w*h - x*u - y*v - z*t)
+
+
+def brisk_walk(bones):
+    # The source faces +Z. Lower each arm out of its bind A-pose, then
+    # swing it in the sagittal plane. A bent elbow follows the shoulder.
+    offsets = {bone: offset for bone, _, offset in bones}
+    thigh = [-27, -22, -4, 19, 29, 21, 2, -19]
+    knee = [15, 9, 4, 5, 8, 26, 36, 28]
+    tracks = {}
+    for sample in range(9):
+        phase = (sample % 8) * math.tau / 8
+        def add(bone, rotation):
+            tracks.setdefault(bone, []).append(rotation)
+        add("Spine", quaternion((3.5 - .6*math.cos(2*phase), 4*math.cos(phase), 0)))
+        for side, outward in [("L", 1), ("R", -1)]:
+            stride = (sample + (4 if side == "R" else 0)) % 8
+            add("Leg." + side, quaternion((thigh[stride], 0, 0)))
+            add("Knee." + side, quaternion((knee[stride], 0, 0)))
+            swing = outward * math.cos(phase)
+            pitch = 31 * swing + 2
+            flex = 21 - 9 * outward * math.cos(phase - .23)
+            def link_rotation(child, lean, angle):
+                x, y, _ = offsets[child + "." + side]
+                bind_lean = math.degrees(math.atan2(x, -y))
+                return multiply(quaternion((angle, 0, 0)),
+                                quaternion((0, 0, lean * outward - bind_lean)))
+            upper = link_rotation("Forearm", 11, pitch)
+            lower = link_rotation("Hand", 5, pitch - flex)
+            upper_inverse = (-upper[0], -upper[1], -upper[2], upper[3])
+            add("Arm." + side, upper)
+            add("Forearm." + side, multiply(upper_inverse, lower))
+    return tracks
+
+
+def export(name, times, tracks, bones):
     buffer = bytearray()
     views, accessors = [], []
 
@@ -62,11 +93,11 @@ def export(name, times, tracks):
         accessors.append(spec)
         return len(accessors)-1
 
-    nodes = [{"name": bone, "translation": offset} for bone, _, offset in BONES]
-    ids = {bone: i for i, (bone, _, _) in enumerate(BONES)}
+    nodes = [{"name": bone, "translation": offset} for bone, _, offset in bones]
+    ids = {bone: i for i, (bone, _, _) in enumerate(bones)}
     absolute = {}
     binds = []
-    for i, (bone, parent, offset) in enumerate(BONES):
+    for i, (bone, parent, offset) in enumerate(bones):
         base = (0, 0, 0)
         if parent:
             nodes[ids[parent]].setdefault("children", []).append(i)
@@ -82,14 +113,14 @@ def export(name, times, tracks):
     nodes.append({"name": "RigCarrier", "mesh": 0, "skin": 0})
     input_times = accessor([(t,) for t in times], "SCALAR", limits=True)
     samplers, channels = [], []
-    for bone, angles in tracks.items():
-        assert len(times) == len(angles)
-        output = accessor([quaternion(degrees) for degrees in angles], "VEC4")
+    for bone, rotations in tracks.items():
+        assert len(times) == len(rotations)
+        output = accessor(rotations, "VEC4")
         channels.append({"sampler": len(samplers), "target": {"node": ids[bone], "path": "rotation"}})
         samplers.append({"input": input_times, "output": output, "interpolation": "LINEAR"})
     doc = {"asset": {"version": "2.0", "generator": "Fieldworks motion author"},
            "scene": 0, "scenes": [{"nodes": [0,len(nodes)-1]}], "nodes": nodes,
-           "skins": [{"joints": list(range(len(BONES))), "skeleton": 0, "inverseBindMatrices": inverse}],
+           "skins": [{"joints": list(range(len(bones))), "skeleton": 0, "inverseBindMatrices": inverse}],
            "meshes": [{"primitives": [{"attributes": carrier}]}],
            "animations": [{"name": name, "channels": channels, "samplers": samplers}],
            "buffers": [{"byteLength": len(buffer)}], "bufferViews": views, "accessors": accessors}
@@ -105,5 +136,7 @@ def export(name, times, tracks):
 
 
 if __name__ == "__main__":
-    export("idle_wave", [0, .58, .88, 1.15, 1.42, 1.7, 2.36], WAVE)
-    export("walk_brisk", [0, .20, .40, .60, .80], BRISK)
+    wave = {bone: [quaternion(a) for a in angles] for bone, angles in WAVE.items()}
+    export("idle_wave", [0, .58, .88, 1.15, 1.42, 1.7, 2.36], wave, BONES)
+    walk_bones = BONES + [("Hand.L", "Forearm.L", (.24, -.09, 0))]
+    export("walk_brisk", [i / 10 for i in range(9)], brisk_walk(walk_bones), walk_bones)

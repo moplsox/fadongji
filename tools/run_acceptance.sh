@@ -28,10 +28,11 @@ cp evidence/acceptance_*.json evidence/acceptance_*.log evidence/import_fixtures
 "$GODOT_BIN" --headless --path . --fixed-fps 120 --script tests/test_role_entry.gd > "$QA_ROOT/role-entry.log" 2>&1
 "$GODOT_BIN" --headless --path . --fixed-fps 120 --script tests/test_role_entry.gd -- --restore-roles > "$QA_ROOT/role-restart.log" 2>&1
 "$GODOT_BIN" --headless --path . --fixed-fps 120 --script tests/model_fit.gd -- "$PWD/samples/models/gawr_gura.glb" "$PWD/samples/models/latias.glb" > "$QA_ROOT/model-fit.log" 2>&1
-for suite in flight melee npc motion_pack save_roles save_slots save_ui loadout_ui gun gun_fx kart library_subtypes save_modules; do
+for suite in flight melee npc motion_pack walk_upgrade save_roles save_slots save_ui loadout_ui gun gun_fx kart library_subtypes save_modules; do
     "$GODOT_BIN" --headless --path . --fixed-fps 120 --script "tests/test_$suite.gd" > "$QA_ROOT/$suite.log" 2>&1
 done
 cp evidence/role_entry.json evidence/role_restart.json evidence/model_fit.json evidence/flight.json evidence/melee.json evidence/npc_system.json evidence/motion_pack.json "$PROJECT_ROOT/evidence/"
+cp "$QA_ROOT/walk_upgrade.log" "$PROJECT_ROOT/evidence/walk_upgrade.log"
 cp "$QA_ROOT/save_roles.log" "$PROJECT_ROOT/evidence/save_roles.log"
 "$GODOT_BIN" --headless --path . --fixed-fps 120 --script tests/test_player_restore.gd > "$QA_ROOT/player-write.log" 2>&1
 "$GODOT_BIN" --headless --path . --fixed-fps 120 --script tests/test_player_restore.gd -- --read > "$QA_ROOT/player-read.log" 2>&1

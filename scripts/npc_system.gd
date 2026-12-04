@@ -127,9 +127,15 @@ func import_motion(path: String, id: String, slot: String) -> bool:
 	temporary.add_child(target)
 	temporary.add_child(source)
 	var converted: Animation
-	if temporary.build(target,id): converted = temporary.retarget(source,slot)
+	var digest := HashingContext.new()
+	digest.start(HashingContext.HASH_SHA256)
+	digest.update(bytes)
+	var source_hash := digest.finish().hex_encode()
+	if temporary.build(target,id):
+		converted = temporary.retarget(source,slot,slot == "walk" and source_hash == Rig.BRISK_SHA256)
 	temporary.free()
 	if not converted: return _fail("找不到与目标骨架相匹配的旋转动画轨道。")
+	converted.set_meta("source_glb_sha256",source_hash)
 	var dest: String = Rig.motion_path(id,slot)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dest.get_base_dir()))
 	var pending := dest.get_basename()+".tmp.res"
