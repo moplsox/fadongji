@@ -169,7 +169,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			_settle(craft, delta)
 	if not mounted():
-		_detect_landing_on_back()
+		if not game.karts.mounted(): _detect_landing_on_back()
 		return
 	var craft := aircraft
 	if craft.global_position.y < -45:

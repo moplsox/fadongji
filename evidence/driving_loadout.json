@@ -1,0 +1,17 @@
+{
+  "checks": {
+    "board_from_driver_prompt": true,
+    "car_file_picker": true,
+    "copy_ak47_asuka__blood_strike.glb": true,
+    "copy_candy_kart__sugar_rush_free_to_download.glb": true,
+    "first_click_fires": true,
+    "gun_file_picker": true,
+    "gun_kept_on_summon": true,
+    "no_shots_from_driver_seat": true,
+    "remove_ak47_asuka__blood_strike.glb": true,
+    "remove_candy_kart__sugar_rush_free_to_download.glb": true,
+    "save_current_driver": true,
+    "switch_to_cockpit": true
+  },
+  "passed": true
+}

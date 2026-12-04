@@ -1,0 +1,35 @@
+{
+  "checks": {
+    "authored_narrow_end_points_forward": true,
+    "consecutive_shots_increase_spread": true,
+    "empty_click_consumes_no_round": true,
+    "empty_state_restorable": true,
+    "equip_gun": true,
+    "focus_loss_cancels_trigger": true,
+    "gun_ammo_read_from_save": true,
+    "gun_state_saved": true,
+    "held_trigger_fires_repeatedly": true,
+    "import_player_model": true,
+    "last_partial_reload": true,
+    "menu_cancels_trigger": true,
+    "moving_reticle_opens": true,
+    "on_foot_equipment_restored": true,
+    "released_aim_recovers": true,
+    "released_trigger_stays_idle": true,
+    "reload_in_progress_blocks_attack": true,
+    "reload_transfers_reserve": true,
+    "resting_reticle_recovers": true,
+    "riding_suspends_weapon": true,
+    "spawn_target_npc": true,
+    "tap_fires_one_hit": true,
+    "wall_occludes_target": true
+  },
+  "details": {
+    "muzzle_in_hand": [
+      -0.0000436057125625666,
+      0.0283323377370834,
+      -0.552000045776367
+    ]
+  },
+  "engine": "4.7.2-stable (official)"
+}

@@ -243,7 +243,7 @@
 					"pitch": -0.13,
 					"position": [
 						3.0,
-						-0.0244140625,
+						0.0514648444950581,
 						12.0
 					],
 					"yaw": -0.660000026226044
@@ -253,7 +253,7 @@
 					"pitch": -0.13,
 					"position": [
 						3.0,
-						-0.0244140625,
+						0.0514648444950581,
 						12.0
 					],
 					"yaw": -0.660000026226044
@@ -263,7 +263,7 @@
 					"pitch": -0.13,
 					"position": [
 						3.0,
-						-0.0244140625,
+						0.0514648444950581,
 						12.0
 					],
 					"yaw": -0.660000026226044
@@ -598,7 +598,7 @@
 					"pitch": -0.13,
 					"position": [
 						3.0,
-						-0.0244140625,
+						0.0514648444950581,
 						12.0
 					],
 					"yaw": -0.660000026226044
@@ -826,5 +826,5 @@
 			"payload": {}
 		}
 	],
-	"user_data_directory": "/tmp/fieldworks-qa.8hZwxs/data/godot/app_userdata/Fieldworks_QA_144513fc6f044d118bad6e2913165104"
+	"user_data_directory": "/tmp/fieldworks-qa.NNi71v/data/godot/app_userdata/Fieldworks_QA_c10926446f5f44d8b5bdc0f371cd10b8"
 }

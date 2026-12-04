@@ -186,6 +186,8 @@ func read_save(path: String, asset_exists: Callable, unarmed_only: Callable = Ca
 		resources[prop.asset_id] = "道具"
 	for vehicle: Dictionary in data.vehicles:
 		resources[vehicle.asset_id] = "载具"
+	for car: Dictionary in data.cars:
+		resources[car.asset_id] = "汽车"
 	for npc: Dictionary in data.npcs:
 		resources[npc.asset_id] = "NPC"
 		if not npc.weapon_id.is_empty():
@@ -202,10 +204,8 @@ func read_save(path: String, asset_exists: Callable, unarmed_only: Callable = Ca
 	return data
 
 func _validate(data: Dictionary) -> bool:
-	if not _validate_vehicles(data.vehicles) or not _validate_npcs(data.npcs):
+	if not _validate_vehicles(data.vehicles, data.cars) or not _validate_npcs(data.npcs) or not _validate_equipment(data):
 		return false
-	if not _optional_id(data.equipped_weapon):
-		return _fail("玩家装备的武器 ID 无效。")
 	if not _id(data.get("map_id")):
 		return _fail("存档缺少有效的地图资源 ID。")
 	if not data.get("props") is Array or not data.get("connections") is Array:
@@ -265,12 +265,30 @@ func _validate(data: Dictionary) -> bool:
 
 # Version 1 snapshots predate controllable vehicles, weapons and characters.
 func _add_role_defaults(data: Dictionary) -> void:
-	data.merge({"vehicles": [], "npcs": [], "equipped_weapon": ""})
+	data.merge({"vehicles": [], "cars": [], "npcs": [], "equipped_weapon": "", "weapon_kind": "melee", "gun_state": {}})
 	if data.get("player") is Dictionary:
 		data.player.merge({"health": 100})
 
 func _optional_id(value: Variant) -> bool:
 	return value is String and (value.is_empty() or _id(value))
+
+func _validate_equipment(data: Dictionary) -> bool:
+	if not _optional_id(data.equipped_weapon) or data.weapon_kind not in ["melee", "gun"]:
+		return _fail("玩家装备的武器 ID 或类型无效。")
+	if not data.gun_state is Dictionary:
+		return _fail("玩家的弹药记录损坏。")
+	if data.weapon_kind == "melee":
+		return data.gun_state.is_empty() or _fail("近战装备中含有无效的弹药记录。")
+	if data.equipped_weapon.is_empty():
+		return _fail("枪械记录缺少装备的模型 ID。")
+	if data.gun_state.is_empty():
+		return true
+	if not _valid_count(data.gun_state.get("ammo"), 18) or not _valid_count(data.gun_state.get("reserve"), 90):
+		return _fail("游戏弹药数量无效：弹匣为 0–18，备用为 0–90，均须填写整数。")
+	return true
+
+func _valid_count(value: Variant, limit: int) -> bool:
+	return _number(value) and value >= 0 and value <= limit and floor(value) == value
 
 func _validate_npcs(records: Variant) -> bool:
 	if not records is Array or records.size() > MAX_NPCS:
@@ -290,25 +308,32 @@ func _validate_npcs(records: Variant) -> bool:
 			return _fail("NPC %s 的生命值无效。" % record.instance_id)
 	return true
 
-func _validate_vehicles(records: Variant) -> bool:
-	if not records is Array or records.size() > MAX_VEHICLES:
-		return _fail("载具存档列表无效，最多支持 %d 辆。" % MAX_VEHICLES)
-	var rider_found := false
-	for record: Variant in records:
+func _validate_vehicles(aircraft: Variant, cars: Variant) -> bool:
+	if not aircraft is Array or not cars is Array or aircraft.size() + cars.size() > MAX_VEHICLES:
+		return _fail("载具列表无效，飞行载具和汽车合计最多支持 %d 辆。" % MAX_VEHICLES)
+	var riders := 0
+	for record: Variant in aircraft + cars:
 		if not record is Dictionary or not _id(record.get("asset_id")):
 			return _fail("载具记录缺少有效的模型 ID。")
 		if not _vector(record.get("position")) or not _vector(record.get("velocity")):
 			return _fail("载具 %s 的位置或速度无效。" % record.asset_id)
-		for field in ["yaw", "pitch", "bank", "speed", "throttle"]:
+		if not _number(record.get("yaw")) or not _number(record.get("speed")) or not record.get("ridden") is bool:
+			return _fail("载具 %s 的朝向、速度或骑乘状态无效。" % record.asset_id)
+		if record.ridden:
+			riders += 1
+	if riders > 1:
+		return _fail("存档包含多个正在驾驶的载具。")
+	for record: Dictionary in cars:
+		if not record.get("first_person") is bool:
+			return _fail("汽车 %s 的驾驶视角无效。" % record.asset_id)
+	for record: Dictionary in aircraft:
+		for field in ["pitch", "bank", "throttle"]:
 			if not _number(record.get(field)):
 				return _fail("载具 %s 的 %s 数值无效。" % [record.asset_id, field])
 		if record.speed < 0 or record.throttle < 0 or record.throttle > 1:
 			return _fail("载具 %s 的速度或油门超出范围。" % record.asset_id)
-		if not record.get("airborne") is bool or not record.get("ridden") is bool:
-			return _fail("载具 %s 缺少飞行或骑乘状态。" % record.asset_id)
-		if record.ridden and rider_found:
-			return _fail("存档包含多个正在驾驶的载具。")
-		rider_found = rider_found or record.ridden
+		if not record.get("airborne") is bool:
+			return _fail("载具 %s 缺少飞行状态。" % record.asset_id)
 	return true
 
 func _safe_name(value: String) -> String:

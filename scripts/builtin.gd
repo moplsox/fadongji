@@ -66,7 +66,81 @@ static func yard() -> Node3D:
 		label.modulate = Color("b4e3d9")
 		root.add_child(label)
 	_add_flight_range(root)
+	_add_test_drive_loop(root)
 	return root
+
+static func _add_test_drive_loop(root: Node3D) -> void:
+	# A finite, connected road beyond the low south kerb. The two shallow ramps
+	# cross over the existing kerb rather than changing the walking test course.
+	var route := Node3D.new()
+	route.name = "TestDriveLoop"
+	root.add_child(route)
+	var asphalt := Color("364c53")
+	box(route,Vector3(0,0.15,14.75),Vector3(12,0.18,5.5),asphalt,true,Vector3(-0.06,0,0))
+	box(route,Vector3(0,0.15,20.25),Vector3(12,0.18,5.5),asphalt,true,Vector3(0.06,0,0))
+	box(route,Vector3(0,0.36,17.5),Vector3(12,0.10,0.3),asphalt)
+	box(route,Vector3(0,-0.2,39.5),Vector3(12,0.4,33),asphalt)
+	# An elliptical loop has a real open infield and void outside its boundary.
+	# Triangle collision keeps those holes open for the existing fall recovery.
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var steps := 64
+	var center := Vector3(40,0,56)
+	for i in range(steps):
+		var angle_a := TAU * float(i) / float(steps)
+		var angle_b := TAU * float(i+1) / float(steps)
+		var outer_a := center + Vector3(cos(angle_a) * 46,0,sin(angle_a) * 39)
+		var inner_a := center + Vector3(cos(angle_a) * 34,0,sin(angle_a) * 27)
+		var outer_b := center + Vector3(cos(angle_b) * 46,0,sin(angle_b) * 39)
+		var inner_b := center + Vector3(cos(angle_b) * 34,0,sin(angle_b) * 27)
+		_flight_triangle(surface,outer_a,inner_a,outer_b)
+		_flight_triangle(surface,inner_a,inner_b,outer_b)
+		if i % 2 == 0:
+			var at := center + Vector3(cos(angle_a) * 40,0.016,sin(angle_a) * 33)
+			var tangent := Vector3(-40*sin(angle_a),0,33*cos(angle_a)).normalized()
+			var yaw := atan2(tangent.x,tangent.z)
+			box(route,at,Vector3(0.16,0.025,1.8),Color("d9d9b6"),false,Vector3(0,yaw,0))
+		if i % 4 == 0:
+			var rim := center + Vector3(cos(angle_a) * 47.3,0,sin(angle_a) * 40.3)
+			# Leave the entry quadrant clear so the straight joins without a barrier.
+			if i < 32 or i > 43:
+				box(route,rim+Vector3.UP*0.9,Vector3(0.55,1.8,0.55),Color("a4bab0"))
+				box(route,rim+Vector3.UP*1.8,Vector3(0.7,0.25,0.7),Color("eba254"))
+			var support := center + Vector3(cos(angle_a) * 40,-3.7,sin(angle_a) * 33)
+			box(route,support,Vector3(1.6,7,1.6),Color("405f66"))
+	var road := MeshInstance3D.new()
+	road.name = "FiniteRoadSurface"
+	road.mesh = surface.commit()
+	road.material_override = material(asphalt)
+	route.add_child(road)
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	body.collision_mask = 7
+	road.add_child(body)
+	var collider := CollisionShape3D.new()
+	var road_shape := ConcavePolygonShape3D.new()
+	road_shape.set_faces(road.mesh.get_faces())
+	road_shape.backface_collision = true
+	collider.shape = road_shape
+	body.add_child(collider)
+	# Strong near references make steering and speed readable from the seat.
+	for x in [-7.2,7.2]:
+		box(route,Vector3(x,2.5,25),Vector3(0.65,5,0.8),Color("698b89"))
+		for z in [31.0,39.0]:
+			box(route,Vector3(x,0.8,z),Vector3(0.55,1.6,0.55),Color("81aaa4"))
+			box(route,Vector3(x,1.7,z),Vector3(0.75,0.25,0.75),Color("e9a254"))
+	box(route,Vector3(0,5.1,25),Vector3(15,0.7,1.0),Color("e7a15b"))
+	for i in range(3):
+		box(route,Vector3(30+i*8,3+i*1.4,56),Vector3(2.5,6+i*2.8,2.5),Color("567b7f"))
+		box(route,Vector3(30+i*8,6.2+i*2.8,56),Vector3(3,0.4,3),Color("e5a45f"))
+	var label := Label3D.new()
+	label.text = "TEST LOOP  /  01"
+	label.font_size = 72
+	label.pixel_size = 0.016
+	label.position = Vector3(0,5.1,24.45)
+	label.rotation.y = PI
+	label.modulate = Color("273f47")
+	route.add_child(label)
 
 static func _add_flight_range(root: Node3D) -> void:
 	# Keep all new scenery outside the original 32 m walking course. The open

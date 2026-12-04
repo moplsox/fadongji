@@ -7,6 +7,7 @@ const Connections = preload("res://scripts/connection_service.gd")
 const UI = preload("res://scripts/sandbox_ui.gd")
 const Player = preload("res://scripts/player.gd")
 const FlightSystem = preload("res://scripts/flight_system.gd")
+const KartSystem = preload("res://scripts/kart_system.gd")
 const MeleeSystem = preload("res://scripts/melee_system.gd")
 const NpcSystem = preload("res://scripts/npc_system.gd")
 const ROLE_CONFIG := "user://asset_roles.cfg"
@@ -16,6 +17,7 @@ var assets = Assets.new()
 var saves = Saves.new()
 var connections: Node3D
 var flight = FlightSystem.new()
+var karts = KartSystem.new()
 var melee = MeleeSystem.new()
 var npcs = NpcSystem.new()
 var model_roles := ConfigFile.new()
@@ -66,7 +68,7 @@ func _ready() -> void:
 	add_child(ui)
 	ui.setup()
 	ui.action.connect(_on_action)
-	for system in [flight, melee, npcs]:
+	for system in [flight, karts, melee, npcs]:
 		add_child(system)
 		system.setup(self)
 	player.damaged.connect(_on_player_damaged)
@@ -151,7 +153,7 @@ func start_builtin() -> void:
 	playing = true
 
 func import_asset(path: String, kind: String) -> String:
-	var role_import := kind in ["vehicle", "weapon", "npc"]
+	var role_import := kind in ["vehicle", "car", "weapon", "gun", "npc"]
 	var id: String = assets.import_glb(path, "prop" if role_import else kind)
 	if id.is_empty():
 		ui.toast(assets.last_error,true)
@@ -177,8 +179,16 @@ func import_asset(path: String, kind: String) -> String:
 		ui.toast("道具已加入资源库 · 原文件可移走")
 	return id
 
+func is_riding() -> bool:
+	return flight.mounted() or karts.mounted()
+
+func _leave_vehicle() -> void:
+	if flight.mounted(): flight.dismount()
+	elif karts.mounted(): karts.dismount()
+
 func _clear_world(preserve_weapon := false) -> void:
 	flight.clear_all()
+	karts.clear_all()
 	if not preserve_weapon: melee.clear_all()
 	npcs.clear_all()
 	release_grab()
@@ -229,7 +239,7 @@ func _set_map_spawn(map_instance_id: int, enter_at_spawn: bool) -> void:
 			spawn.origin = Vector3(bounds.get_center().x,bounds.end.y+2,bounds.get_center().z)
 			ui.toast("未找到可靠落脚点；已放到地图上方，可用菜单回到出生点。",true)
 	player.spawn_transform = spawn
-	if enter_at_spawn and not flight.mounted():
+	if enter_at_spawn and not is_riding():
 		player.respawn()
 
 func _standing_clear(at: Vector3) -> bool:
@@ -251,7 +261,7 @@ func _process(_delta: float) -> void:
 			if preview: preview.visible = false
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if open else Input.MOUSE_MODE_CAPTURED
 		menu_was_open = open
-	player.active = not open and not flight.mounted()
+	player.active = not open and not is_riding()
 	if open:
 		beam.visible = false
 		return
@@ -278,6 +288,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if flight.mounted():
 		flight.handle_input(event)
 		return
+	if karts.mounted():
+		karts.handle_input(event)
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
+		if karts.try_board():
+			release_grab()
+			_cancel_placement()
+			first_connection = null
+			return
 	if melee.equipped() and melee.handle_input(event):
 		return
 	if event is InputEventMouseMotion:
@@ -473,7 +492,7 @@ func undo() -> void:
 	ui.toast("已撤销最近的建造操作")
 
 func begin_placement(id: String) -> void:
-	if flight.mounted(): flight.dismount()
+	_leave_vehicle()
 	melee.unequip()
 	release_grab()
 	_cancel_placement()
@@ -546,7 +565,7 @@ func _place() -> void:
 		ui.toast("已放置 · 可继续放置，Esc 结束")
 
 func _set_tool(value: String) -> void:
-	if flight.mounted(): flight.dismount()
+	_leave_vehicle()
 	melee.unequip()
 	release_grab()
 	_cancel_placement()
@@ -574,12 +593,25 @@ func _connect_click() -> void:
 	else: ui.toast(connections.last_error,true)
 
 func _update_hud() -> void:
+	var spread: float = melee.gun.dispersion() if melee.kind == "gun" and not is_riding() else 0.0
+	ui.set_reticle_spread(spread, player.camera.fov)
 	var status := "生命 %d  ·  %d 道具 / %d 连接" % [player.health, props_root.get_child_count(), connections.records.size()]
 	if flight.mounted():
 		ui.set_hud("飞行 / FLIGHT", flight.hud_text(), status)
 		return
+	if karts.mounted():
+		ui.set_hud("汽车 / CAR", karts.hud_text(), status)
+		return
+	var boarding_hint := "E 上车" if karts.nearby() else ""
 	if melee.equipped():
-		ui.set_hud("武器 / MELEE", melee.hud_text(), status)
+		var hint: String = melee.hud_text()
+		if not boarding_hint.is_empty():
+			hint = boarding_hint if hint.is_empty() else boarding_hint + "   ·   " + hint
+		if melee.kind == "gun":
+			var counter := "弹匣  %02d     备用  %02d" % [melee.gun.ammo, melee.gun.reserve]
+			ui.set_hud("枪械 / GUN", hint, status, counter)
+		else:
+			ui.set_hud("武器 / MELEE", hint, status)
 		return
 	var hint := "Q 打开道具库 · 瞄准道具开始建造"
 	var hit := _aim()
@@ -591,7 +623,7 @@ func _update_hud() -> void:
 	elif hit and hit.collider is RigidBody3D:
 		hint = "按住左键抓取 · F 冻结/解冻 · C 复制 · Delete 删除"
 	var title: String = {"grab":"抓取器 / GRAB","weld":"焊接 / WELD","hinge":"铰链 / HINGE"}.get(tool,"抓取器")
-	ui.set_hud(title,hint,status)
+	ui.set_hud(title, boarding_hint if not boarding_hint.is_empty() and not placing else hint, status)
 
 func _on_action(action: String,payload: Dictionary) -> void:
 	match action:
@@ -612,22 +644,27 @@ func _on_action(action: String,payload: Dictionary) -> void:
 			_set_tool(payload.tool)
 			ui.show_game()
 		"orient_asset": _orient_asset(payload)
-		"summon_vehicle":
-			if flight.summon(payload.id):
+		"summon_vehicle", "summon_car":
+			if flight.fleet.size() + karts.fleet.size() >= Saves.MAX_VEHICLES:
+				ui.toast("场内最多同时停放 %d 辆载具" % Saves.MAX_VEHICLES, true)
+				return
+			var vehicle_system: Node = karts if action == "summon_car" else flight
+			if vehicle_system.summon(payload.id):
 				release_grab()
 				_cancel_placement()
 				first_connection = null
 				ui.show_game()
-				ui.toast("载具已就位，跳到背上登乘")
-			else: ui.toast(flight.last_error,true)
-		"equip_weapon":
-			if flight.mounted(): flight.dismount()
+				ui.toast("汽车已就位，靠近后按 E 上车" if action == "summon_car" else "载具已就位，跳到背上登乘")
+			else: ui.toast(vehicle_system.last_error, true)
+		"equip_weapon", "equip_gun":
+			_leave_vehicle()
 			release_grab()
 			_cancel_placement()
 			first_connection = null
-			if melee.equip(payload.id):
+			var kind := "gun" if action == "equip_gun" else "melee"
+			if melee.equip(payload.id, kind):
 				ui.show_game()
-				ui.toast("武器已装备，左键挥击")
+				ui.toast("已装备 · 左键开火，R 装填" if kind == "gun" else "武器已装备，左键挥击")
 			else: ui.toast(melee.last_error,true)
 		"unequip_weapon":
 			_set_tool("grab")
@@ -641,7 +678,7 @@ func _on_action(action: String,payload: Dictionary) -> void:
 			var ok: bool = npcs.import_motion(payload.path, payload.id, payload.slot)
 			ui.toast("动作已载入" if ok else npcs.last_error, not ok)
 		"respawn":
-			if flight.mounted(): flight.dismount()
+			_leave_vehicle()
 			release_grab()
 			player.respawn()
 			ui.show_game()
@@ -686,7 +723,7 @@ func _orient_asset(payload: Dictionary) -> void:
 
 func _on_player_damaged(amount: float) -> void:
 	if player.health <= 0:
-		if flight.mounted(): flight.dismount()
+		_leave_vehicle()
 		release_grab()
 		npcs.forget_target(player)
 		player.health = 100
@@ -730,7 +767,12 @@ func serialize_world() -> Dictionary:
 		if a and record.has("local_anchor"):
 			record.position = _vec(a.to_global(_v(record.local_anchor)))
 			if record.has("local_axis"): record.axis = _vec((a.global_basis*_v(record.local_axis)).normalized())
-	return {"version":2,"vehicles":flight.snapshot(),"npcs":npcs.snapshot(),"equipped_weapon":melee.asset_id,"map_id":current_map_id,"props":props,"connections":links,"player":{"health":player.health,"position":_vec(player.global_position),"yaw":player.rotation.y,"pitch":player.pitch}}
+	return {
+		"version": 2, "map_id": current_map_id, "props": props, "connections": links,
+		"vehicles": flight.snapshot(), "cars": karts.snapshot(), "npcs": npcs.snapshot(),
+		"equipped_weapon": melee.asset_id, "weapon_kind": melee.kind, "gun_state": melee.gun_state(),
+		"player": {"health":player.health,"position":_vec(player.global_position),"yaw":player.rotation.y,"pitch":player.pitch}
+	}
 
 func save_world(slot: String) -> bool:
 	var success: bool = saves.write_save(slot,serialize_world())
@@ -779,25 +821,25 @@ func load_world(path: String) -> bool:
 	# let a missing skeleton or an unusable vehicle destroy the player's scene.
 	var next_npcs = NpcSystem.new()
 	var next_flight = FlightSystem.new()
-	add_child(next_npcs)
-	next_npcs.setup(self)
-	add_child(next_flight)
-	next_flight.setup(self)
-	var vehicles: Array = data.get("vehicles", []).duplicate(true)
-	var ridden := -1
-	for index in vehicles.size():
-		if vehicles[index].ridden:
-			ridden = index
-			vehicles[index].ridden = false
-	var ready_roles: bool = next_npcs.restore(data.get("npcs", [])) and next_flight.restore(vehicles)
-	var weapon_id: String = data.get("equipped_weapon", "")
-	var role_error: String = next_npcs.last_error + next_flight.last_error
-	if ready_roles and not weapon_id.is_empty():
-		ready_roles = melee.equip(weapon_id)
+	var next_karts = KartSystem.new()
+	for system in [next_npcs, next_flight, next_karts]:
+		add_child(system)
+		system.setup(self)
+	var air_records: Array = data.vehicles
+	var car_records: Array = data.cars
+	var pilot := _detach_saved_rider(air_records)
+	var driver := _detach_saved_rider(car_records)
+	var ok: bool = next_npcs.restore(data.npcs) and next_flight.restore(air_records) and next_karts.restore(car_records)
+	var weapon_id: String = data.equipped_weapon
+	var role_error: String = next_npcs.last_error + next_flight.last_error + next_karts.last_error
+	if ok and not weapon_id.is_empty():
+		ok = melee.equip(weapon_id, data.weapon_kind)
+		if ok and data.weapon_kind == "gun": ok = melee.restore_gun_state(data.gun_state)
 		role_error = melee.last_error
-	if not ready_roles:
+	if not ok:
 		next_npcs.free()
 		next_flight.free()
+		next_karts.free()
 		prepared.free()
 		candidate.free()
 		last_load_error = "无法恢复场景：" + role_error
@@ -806,10 +848,12 @@ func load_world(path: String) -> bool:
 	_replace_map(candidate,data.map_id,not weapon_id.is_empty(),false)
 	npcs.free()
 	flight.free()
+	karts.free()
 	npcs = next_npcs
 	flight = next_flight
-	if ridden >= 0:
-		flight.resume_rider(ridden)
+	karts = next_karts
+	if pilot >= 0: flight.resume_rider(pilot)
+	elif driver >= 0: karts.resume_rider(driver)
 	for body in prepared.get_children():
 		prepared.remove_child(body)
 		props_root.add_child(body)
@@ -822,9 +866,18 @@ func load_world(path: String) -> bool:
 	playing = true
 	ui.show_game()
 	player.health = int(data.player.get("health", 100))
-	if not flight.mounted(): _restore_saved_player(data.player)
+	if not is_riding(): _restore_saved_player(data.player)
 	ui.toast("存档已恢复 · 地图、道具及连接已重建")
 	return true
+
+# Stage parked vehicles first. Their cameras take control only after the
+# complete save has been validated and the new map is active.
+func _detach_saved_rider(records: Array) -> int:
+	for index in records.size():
+		if records[index].ridden:
+			records[index].ridden = false
+			return index
+	return -1
 
 func _restore_saved_player(data: Dictionary) -> void:
 	# The saved pose is authoritative as soon as load_world returns.

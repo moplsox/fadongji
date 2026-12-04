@@ -9,6 +9,7 @@
 	"map_id": "author_map_test_yard_v1",
 	"props": 12,
 	"snapshot": {
+		"cars": [],
 		"connections": [
 			{
 				"a": "weld_a",
@@ -84,6 +85,7 @@
 			}
 		],
 		"equipped_weapon": "",
+		"gun_state": {},
 		"map_id": "author_map_test_yard_v1",
 		"npcs": [],
 		"player": {
@@ -303,6 +305,7 @@
 			}
 		],
 		"vehicles": [],
-		"version": 2
+		"version": 2,
+		"weapon_kind": "melee"
 	}
 }

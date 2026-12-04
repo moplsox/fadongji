@@ -1,0 +1,77 @@
+{
+	"checks": {
+		"accelerates_forward": {
+			"detail": "4.2",
+			"passed": true
+		},
+		"climb_yard_ramp": {
+			"detail": "{ \"max_y\": 1.52742099761963, \"tilt\": 0.29138639569283, \"position\": (-6.0, 1.527421, -6.177828) }",
+			"passed": true
+		},
+		"enter_with_E": {
+			"detail": "",
+			"passed": true
+		},
+		"exit_with_E": {
+			"detail": "",
+			"passed": true
+		},
+		"floor_and_four_moving_wheels": {
+			"detail": "4",
+			"passed": true
+		},
+		"load_driving_session": {
+			"detail": "",
+			"passed": true
+		},
+		"menu_blocks_motion": {
+			"detail": "",
+			"passed": true
+		},
+		"push_physics_prop": {
+			"detail": "(-0.000114, -0.000006, -0.894467)",
+			"passed": true
+		},
+		"restore_driver_camera_and_pose": {
+			"detail": "(-10.99863, 0.030468, 6.076868)",
+			"passed": true
+		},
+		"reverse": {
+			"detail": "-3.86666666666667",
+			"passed": true
+		},
+		"runtime_car_import": {
+			"detail": "glb_prop_92e065e55b5ffd77faccbec8",
+			"passed": true
+		},
+		"save_while_driving": {
+			"detail": "",
+			"passed": true
+		},
+		"service_brake": {
+			"detail": "0.0",
+			"passed": true
+		},
+		"steer_right_in_motion": {
+			"detail": "-0.34926179666856",
+			"passed": true
+		},
+		"summon_from_workbench": {
+			"detail": "",
+			"passed": true
+		},
+		"switch_chase_while_moving": {
+			"detail": "",
+			"passed": true
+		},
+		"switch_cockpit_while_moving": {
+			"detail": "(0.004856, 1.235175, 0.038691)",
+			"passed": true
+		},
+		"wall_stops_car": {
+			"detail": "[(0.0, 0.009718, -14.26076), 0.0]",
+			"passed": true
+		}
+	},
+	"passed": true
+}

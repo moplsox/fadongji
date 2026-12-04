@@ -1,0 +1,35 @@
+{
+  "checks": {
+    "actor_impact_sparks_and_marker": true,
+    "audio_mixed_empty": true,
+    "audio_mixed_reload_close": true,
+    "audio_mixed_reload_open": true,
+    "audio_mixed_shot": true,
+    "change_world_cleans_audio_and_effects": true,
+    "equip_uploaded_gun": true,
+    "flash_on_viewmodel_muzzle": true,
+    "shot_effects_expire": true,
+    "shot_from_game_input": true,
+    "trace_in_level_world": true
+  },
+  "engine": "4.7.2-stable (official)",
+  "mixer": {
+    "empty": {
+      "frames": 4096,
+      "peak": 0.311245292425156
+    },
+    "reload_close": {
+      "frames": 4096,
+      "peak": 0.314751386642456
+    },
+    "reload_open": {
+      "frames": 4096,
+      "peak": 0.164329916238785
+    },
+    "shot": {
+      "frames": 4096,
+      "peak": 0.428563505411148
+    }
+  },
+  "render": {}
+}

@@ -23,7 +23,7 @@ ACCEPTANCE PASS undo_freeze {}
 ACCEPTANCE PASS copy_placement_preview {"position":[10.0,0.551999926567078,10.0],"valid":true}
 ACCEPTANCE PASS place_copy_instance {"after":8,"before":7}
 ACCEPTANCE PASS delete_instance {}
-ACCEPTANCE PASS undo_delete_restores_id {"id":"p_181a424_11"}
+ACCEPTANCE PASS undo_delete_restores_id {"id":"p_1764961_11"}
 ACCEPTANCE PASS undo_placement {}
 ACCEPTANCE PASS menu_blocks_movement {"distance":0.0}
 ACCEPTANCE PASS grab_wall_blocks {"minimum_z":7.85910177230835,"released_position":[-11.0,1.39141976833344,7.85999917984009]}

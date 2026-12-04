@@ -1,0 +1,17 @@
+{
+  "car_example": true,
+  "car_hud": true,
+  "car_summon": true,
+  "car_tab_remembered": true,
+  "custom_car_dispatch": true,
+  "custom_car_picker": true,
+  "custom_gun_dispatch": true,
+  "gun_equip": true,
+  "gun_example": true,
+  "gun_hud": true,
+  "gun_tab_remembered": true,
+  "melee_role": true,
+  "switch_tab_then_fly": true,
+  "vehicle_to_car": true,
+  "weapon_to_gun": true
+}

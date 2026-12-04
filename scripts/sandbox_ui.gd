@@ -18,14 +18,18 @@ var angle_enabled: bool = true
 var current_tool: String = "grab"
 
 const ROLE_NAMES := {"prop":"道具", "vehicle":"载具", "weapon":"武器", "npc":"NPC"}
-const IMPORT_ROLES := ["map","prop","vehicle","weapon","npc"]
+const IMPORT_ROLES := ["map","prop","vehicle","weapon","npc","gun","car"]
+const SUBTYPE_NAMES := {"vehicle":"飞行", "car":"地面汽车", "weapon":"近战", "gun":"枪械"}
 const EXAMPLES := {
 	"prop": [["smoller_gura_-_gawr_gura_holomyth.glb", "Smoller Gura"], ["gawr_gura.glb", "Gawr Gura"]],
 	"vehicle": [["latias.glb", "Latias"]],
 	"weapon": [["naotas_bat_from_flcl_pbr.glb", "Naota 棒球棍"]],
+	"gun": [["ak47_asuka__blood_strike.glb", "AK47 Asuka"]],
+	"car": [["candy_kart__sugar_rush_free_to_download.glb", "Candy Kart"]],
 	"npc": [["gawr_gura.glb", "Gawr Gura"], ["pomni-no-labels.glb", "Pomni"]]
 }
 var _library_role := "prop"
+var _tab_subtype := {"vehicle":"vehicle", "weapon":"weapon"}
 var _remembered_models := {}
 var _npc_weapon_id := ""
 var _npc_weapon_picker: OptionButton
@@ -41,10 +45,14 @@ var _mode := "main"
 var _root: Control
 var _page: Control
 var _hud: Control
+const RETICLE_RECTS := [Rect2(-7,-1,5,2), Rect2(2,-1,5,2), Rect2(-1,-7,2,5), Rect2(-1,2,2,5)]
+const RETICLE_AXES := [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]
+var _reticle_lines: Array[ColorRect] = []
 var _context: Label
 var _status: Label
 var _tool_label: Label
 var _tool_keys: Label
+var _readout: Label
 var _toast_label: Label
 var _toast_panel: PanelContainer
 var _toast_time := 0.0
@@ -140,9 +148,11 @@ func setup() -> void:
 	_import_kind = OptionButton.new()
 	_import_kind.add_item("作为地图 · 静态碰撞")
 	_import_kind.add_item("作为道具 · 可搬动 / 可复制")
-	_import_kind.add_item("作为载具 · 召唤与驾驶")
-	_import_kind.add_item("作为武器 · 第一人称装备")
+	_import_kind.add_item("载具 · 飞行")
+	_import_kind.add_item("武器 · 近战")
 	_import_kind.add_item("作为 NPC · 移动与互动")
+	_import_kind.add_item("武器 · 枪械")
+	_import_kind.add_item("载具 · 地面汽车")
 	_import_row.add_child(_import_kind)
 	_dialog.get_vbox().add_child(_import_row)
 
@@ -298,10 +308,13 @@ func show_pause() -> void:
 
 func show_library(entries: Array, role: String = "", preferred_id: String = "") -> void:
 	_entries = entries
-	if ROLE_NAMES.has(role) and role != _library_role:
+	if EXAMPLES.has(role) and role != _library_role:
 		_remembered_models[_library_role] = _selected_id
 		_library_role = role
 		_selected_id = _remembered_models.get(role, "")
+	var tab_key := _parent_tab(_library_role)
+	if _tab_subtype.has(tab_key):
+		_tab_subtype[tab_key] = _library_role
 	if not preferred_id.is_empty():
 		_selected_id = preferred_id
 	_clear_page("library")
@@ -309,6 +322,8 @@ func show_library(entries: Array, role: String = "", preferred_id: String = "") 
 		"prop":"选择模型并调整放置比例。",
 		"vehicle":"召唤后跳上载具背部。登乘后按空格起飞。",
 		"weapon":"选择模型装备到手中，在场景中按左键挥击。",
+		"gun":"装备模型后按左键开火，按 R 装填。",
+		"car":"召唤汽车后靠近车身，按 E 上车。",
 		"npc":"选择模型和手持装备，在前方地面生成角色。"
 	}
 	var shell := _shell("工作台", subtitles[_library_role])
@@ -316,9 +331,10 @@ func show_library(entries: Array, role: String = "", preferred_id: String = "") 
 	tabs.add_theme_constant_override("separation", 8)
 	shell.add_child(tabs)
 	for key: String in ROLE_NAMES:
-		var tab := _local_button(ROLE_NAMES[key], show_library.bind(entries, key))
+		var destination: String = _tab_subtype.get(key, key)
+		var tab := _local_button(ROLE_NAMES[key], show_library.bind(entries, destination))
 		tab.toggle_mode = true
-		tab.button_pressed = key == _library_role
+		tab.button_pressed = key == tab_key
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tabs.add_child(tab)
 	var columns := HBoxContainer.new()
@@ -333,6 +349,16 @@ func show_library(entries: Array, role: String = "", preferred_id: String = "") 
 	left.add_theme_constant_override("separation", 10)
 	left_panel.add_child(left)
 	left.add_child(_label("模型库", 22))
+	if _tab_subtype.has(tab_key):
+		var modes := HBoxContainer.new()
+		var subtypes := ["weapon", "gun"] if tab_key == "weapon" else ["vehicle", "car"]
+		for subtype: String in subtypes:
+			var choice := _local_button(SUBTYPE_NAMES[subtype], show_library.bind(entries, subtype))
+			choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			choice.toggle_mode = true
+			choice.button_pressed = subtype == _library_role
+			modes.add_child(choice)
+		left.add_child(modes)
 	_search = LineEdit.new()
 	_search.placeholder_text = "搜索名称或资源 ID"
 	_search.custom_minimum_size.y = 42
@@ -367,17 +393,23 @@ func show_library(entries: Array, role: String = "", preferred_id: String = "") 
 		_add_npc_options(right)
 	var actions := HBoxContainer.new()
 	right.add_child(actions)
-	var titles := {"prop":"开始放置", "vehicle":"召唤载具", "weapon":"装备武器", "npc":"生成 NPC"}
+	var titles := {"prop":"开始放置", "vehicle":"召唤载具", "weapon":"装备武器", "npc":"生成 NPC", "gun":"装备枪械", "car":"召唤汽车"}
 	_place_button = _local_button(titles[_library_role], _use_selected)
 	_place_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_place_button.add_theme_color_override("font_color", ACCENT)
 	actions.add_child(_place_button)
-	if _library_role == "weapon":
+	if tab_key == "weapon":
 		actions.add_child(_button("收起武器", "unequip_weapon"))
 	if _library_role == "prop":
 		_add_tool_buttons(shell)
 	_ensure_library_selection()
 	select_asset(_selected_id)
+
+func _parent_tab(role: String) -> String:
+	match role:
+		"gun": return "weapon"
+		"car": return "vehicle"
+	return role
 
 func _add_build_options(right: VBoxContainer) -> void:
 	var options := HBoxContainer.new()
@@ -464,7 +496,7 @@ func _add_examples(parent: VBoxContainer) -> void:
 func _add_npc_options(parent: VBoxContainer) -> void:
 	var weapons := HBoxContainer.new()
 	parent.add_child(weapons)
-	weapons.add_child(_label("手持装备", 15, MUTED))
+	weapons.add_child(_label("手持近战装备", 15, MUTED))
 	var choices := OptionButton.new()
 	_npc_weapon_picker = choices
 	choices.custom_minimum_size.x = 180
@@ -474,6 +506,7 @@ func _add_npc_options(parent: VBoxContainer) -> void:
 	choices.set_item_metadata(0, "")
 	var selected := 0
 	for entry: Dictionary in _entries_for_role("weapon"):
+		if entry.get("role", "") in ["gun","car"]: continue
 		var id := str(entry.get("id", ""))
 		choices.add_item(str(entry.get("name", id)))
 		var index := choices.item_count - 1
@@ -514,7 +547,7 @@ func _use_selected() -> void:
 	var payload := {"id": _selected_id}
 	if _library_role == "npc":
 		payload["weapon_id"] = "" if _unarmed_only else _npc_weapon_id
-	var events := {"prop":"place_asset","vehicle":"summon_vehicle","weapon":"equip_weapon","npc":"spawn_npc"}
+	var events := {"prop":"place_asset","vehicle":"summon_vehicle","weapon":"equip_weapon","npc":"spawn_npc","gun":"equip_gun","car":"summon_car"}
 	action.emit(events[_library_role], payload)
 
 func _entries_for_role(role: String) -> Array:
@@ -841,8 +874,9 @@ func _make_hud() -> Control:
 	center.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(center)
-	for rect in [Rect2(-7, -1, 5, 2), Rect2(2, -1, 5, 2), Rect2(-1, -7, 2, 5), Rect2(-1, 2, 2, 5)]:
+	for rect: Rect2 in RETICLE_RECTS:
 		var line := ColorRect.new()
+		_reticle_lines.append(line)
 		line.position = rect.position
 		line.size = rect.size
 		line.color = Color(0.86, 1.0, 0.95, 0.86)
@@ -873,13 +907,28 @@ func _make_hud() -> Control:
 	_tool_keys = _label("左键 抓取 / 放置   ·   滚轮 调距   ·   R＋鼠标 旋转   ·   F 冻结\nQ 建造   ·   C 复制   ·   Delete 删除   ·   Ctrl/Cmd＋Z 撤销   ·   Esc 菜单", 13, MUTED)
 	_tool_keys.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_tool_keys)
+	_readout = _label("", 21, PAPER)
+	_readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(_readout)
+	_readout.hide()
 	return hud
 
-func set_hud(tool: String, hint: String, status: String = "") -> void:
+func set_reticle_spread(slope: float, fov_degrees: float) -> void:
+	var pixels := roundf(slope * _hud.size.y * 0.5 / tan(deg_to_rad(fov_degrees * 0.5)))
+	for i in _reticle_lines.size():
+		_reticle_lines[i].position = RETICLE_RECTS[i].position + RETICLE_AXES[i] * pixels
+
+func set_hud(tool: String, hint: String, status: String = "", readout: String = "") -> void:
 	setup()
 	_tool_label.text = tool
+	_readout.visible = not readout.is_empty()
+	_readout.text = readout
 	_context.text = hint
-	if "飞行" in tool or "载具" in tool:
+	if "枪械" in tool or "GUN" in tool:
+		_tool_keys.text = "左键 点射 / 按住连发   ·   R 装填   ·   1 收起   ·   Q 工作台   ·   Esc 菜单"
+	elif "汽车" in tool or "CAR" in tool:
+		_tool_keys.text = "W / S 油门 / 倒车   ·   A / D 转向   ·   空格 刹车   ·   V 切换视角   ·   E 上下车   ·   Esc 菜单"
+	elif "飞行" in tool or "载具" in tool:
 		_tool_keys.text = "空格 起飞   ·   鼠标 转向 / 俯仰   ·   W / S 油门   ·   A / D 滚转   ·   E 离开   ·   Esc 菜单"
 	elif "武器" in tool:
 		_tool_keys.text = "左键 挥击   ·   连续点击 衔接动作   ·   Q 工作台 / 切换装备   ·   Esc 菜单"

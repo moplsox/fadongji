@@ -14,6 +14,10 @@ const WINDUP_END := 0.26
 const STRIKE_END := 0.58
 
 var asset_id := ""
+var kind := "melee"
+var gun = preload("res://scripts/ranged_system.gd").new()
+var _focus_lost := false
+var _suspended := false
 var last_error := ""
 var game: Node
 var _hand: Node3D
@@ -61,9 +65,14 @@ func setup(owner_game: Node) -> void:
 	_view_camera.environment = environment
 	_overlay.hide()
 	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(gun)
+	gun.setup(game, _hand)
 
-func equip(id: String) -> bool:
+func equip(id: String, weapon_kind: String = "melee") -> bool:
 	last_error = ""
+	if weapon_kind not in ["melee", "gun"]:
+		last_error = "该武器类别无法装备。"
+		return false
 	if not game.assets.has_asset(id) or game.assets.get_entry(id).get("kind", "") != "prop":
 		last_error = "请选择导入为道具的 GLB 武器模型。"
 		return false
@@ -76,21 +85,36 @@ func equip(id: String) -> bool:
 		model.free()
 		last_error = "模型没有有效的可见尺寸。"
 		return false
-	var prepared := HeldModel.fit(model, bounds)
+	var prepared: Node3D
+	if weapon_kind == "gun":
+		prepared = gun.fit_visual(model,bounds)
+	else:
+		prepared = HeldModel.fit(model, bounds)
 	unequip()
 	_visual = prepared
 	asset_id = id
+	kind = weapon_kind
 	_hand.add_child(_visual)
 	_view_camera.fov = game.player.camera.fov
 	_hand.position = REST_POSITION
 	_hand.rotation_degrees = REST_ROTATION
+	if kind == "gun": gun.start(prepared)
 	_update_viewmodels()
 	return true
 
 func equipped() -> bool:
 	return not asset_id.is_empty()
 
+func gun_state() -> Dictionary:
+	return gun.state() if equipped() and kind == "gun" else {}
+
+func restore_gun_state(data: Dictionary) -> bool:
+	return gun.restore(data) if equipped() and kind == "gun" else data.is_empty()
+
 func unequip() -> void:
+	if kind == "gun": gun.cancel()
+	kind = "melee"
+	_suspended = false
 	if is_instance_valid(_visual):
 		_visual.free()
 	_visual = null
@@ -120,6 +144,7 @@ func clear_all() -> void:
 
 func handle_input(event: InputEvent) -> bool:
 	if not equipped() or not _on_foot(): return false
+	if kind == "gun": return gun.handle_event(event)
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			if _attack == -1:
@@ -137,12 +162,19 @@ func _start_attack() -> void:
 	_ready_again = false
 
 func _on_foot() -> bool:
-	return not _riding and game.player.active and game.player.camera.current and not game.ui.is_open()
+	return not _riding and not _focus_lost and game.player.active and game.player.camera.current and not game.ui.is_open()
 
 func _physics_process(delta: float) -> void:
 	if not equipped(): return
 	var on_foot := _on_foot()
 	_overlay.visible = on_foot
+	if kind == "gun":
+		if on_foot:
+			gun.tick(delta)
+		elif not _suspended:
+			gun.cancel()
+		_suspended = not on_foot
+		return
 	if not on_foot:
 		# Cancel pending hits when a menu captures input, including buffered clicks.
 		_attack = -1
@@ -215,9 +247,17 @@ func _sample_arc(old_t: float, t: float, style: Dictionary) -> void:
 		_feedback_time = 0.60
 
 func hud_text() -> String:
+	if kind == "gun": return gun.status()
 	if _feedback_time > 0: return _feedback
 	if _attack >= 0: return str(ATTACKS[_attack].name) + "  ·  再点左键衔接"
 	return "左键挥击  ·  连点衔接三段  ·  1 返回抓取工具"
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_focus_lost = true
+		if kind == "gun" and is_instance_valid(gun): gun.cancel()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_focus_lost = false
 
 func _exit_tree() -> void:
 	if is_instance_valid(_overlay): _overlay.queue_free()

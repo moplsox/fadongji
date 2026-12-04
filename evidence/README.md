@@ -1,9 +1,12 @@
-# 造物场 v0.2.1 验收记录
+# 造物场 v0.3.0 验收记录
 
 在 Linux 上使用 Godot 4.7.2 Compatibility。游戏入口测试运行主场景和实际物理模拟。随附的工作台、存档列表和飞行截图均在游戏的图形模式下渲染，工作台测试通过 Godot 文件选择器的选中文件信号和工作台按钮进入实际加载代码。macOS 尚待实机验证。
 
 | 记录 | 验证的交互 |
 |---|---|
+| [第一人称射击](gun.json) · [渲染与音频采样](gun_fx_render.json) | 原枪模通过工作台装备。实测单击、按住连发、遮挡、NPC 扣血、空仓和装填。对照画面验证枪口闪光、世界曳迹和接触点，混音器实际输出射击与装填声音。 |
+| [地面汽车](kart.json) | 原卡丁车由工作台召唤；测试两种相机、加速、转弯、倒车、刹车、爬坡、阻墙、推动动态道具与上下车。 |
+| [工作台子类型](library_subtypes.json) · [保存驾驶位与弹量](driving_loadout.json) · [重启读回](driving_loadout_restart.json) | 走文件选择器导入两份原件，驾驶时屏蔽开火；移走导入源后，独立进程恢复车辆驾驶位和弹量，下车后可继续开火。 |
 | [十个地点新建](checkpoint_create.json) · [重启逐档读取](checkpoint_reload.json) | 对十个不同位置/视角输入同一个中文名，逐档读回并推进物理模拟。覆盖第 5 个槽，核对其余 9 个文件逐字不变及备份的原始坐标。 |
 | [徒步保存](player_restore_write.json) · [徒步位置恢复](player_restore_read.json) | 带出生标记与无标记地图、连续切换地图、手动重生和骑乘读档。核对加载当帧和 24 个物理帧后的位置、朝向、俯仰。 |
 | [存档界面](save_slots_ui.json) · [槽位读写](save_slots_result.log) | 从暂停页按钮新建 26 个独立存档，长列表可滚动，单独选档覆盖。另测同名、空名、中文长名、排序、备份和无效写入。 |
@@ -16,6 +19,8 @@
 | [存档兼容](save_roles.log) | 旧版存档补齐新字段，缺失的引用逐个报出。非法生命值和重复骑乘记录不会覆盖有效存档。 |
 | [初次运行](acceptance_initial.json) · [第二次启动](acceptance_restart.json) · [导入夹具](import_fixtures.log) | 原沙盒 36 项主入口断言和 6 项重启断言通过。覆盖上坡、楼梯、门洞、抓取遇墙、堆叠、撤销、铰链/焊接和失效输入。移走基础示例的原始 GLB 后恢复地图、12 个道具和两个可工作的连接。 |
 
-**游戏画面**　[独立存档与覆写确认](save_slots_ui.jpg) · [Latias 穿越飞行试验场](latias_flight.jpg) · [徒步、NPC 与球棒](roles_on_foot.jpg) · [NPC 工作台](roles_library.jpg) · [导入的基础地图](imported_map.jpg) · [道具预览](prop_library.jpg)
+**v0.3 游戏画面**　[射击命中](gun_hit.jpg) · [车内驾驶](kart_cockpit.jpg) · [第三人称驾驶](kart_chase.jpg)
+
+**其他游戏画面**　[独立存档与覆写确认](save_slots_ui.jpg) · [Latias 穿越飞行试验场](latias_flight.jpg) · [徒步、NPC 与球棒](roles_on_foot.jpg) · [NPC 工作台](roles_library.jpg) · [导入的基础地图](imported_map.jpg) · [道具预览](prop_library.jpg)
 
 在工程根目录运行 `sh tools/run_acceptance.sh` 可重现各项物理与导入测试。脚本建立独立工程副本和本地测试存档。Mac 上可在命令前设置 `GODOT_BIN=/Applications/Godot.app/Contents/MacOS/Godot`。

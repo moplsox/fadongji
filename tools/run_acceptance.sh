@@ -10,7 +10,7 @@ mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
 python3 - "$PROJECT_ROOT" "$QA_ROOT/project" <<'PY'
 import pathlib, shutil, sys, uuid
 source, dest = sys.argv[1:]
-shutil.copytree(source, dest, ignore=shutil.ignore_patterns('.godot', '*.blend1', '.qa'))
+shutil.copytree(source, dest, ignore=shutil.ignore_patterns('.git', '.godot', '*.blend1', '.qa'))
 project = pathlib.Path(dest) / 'project.godot'
 text = project.read_text()
 text = text.replace('config/name="造物场 · Fieldworks"', 'config/name="Fieldworks_QA_' + uuid.uuid4().hex + '"', 1)
@@ -28,7 +28,7 @@ cp evidence/acceptance_*.json evidence/acceptance_*.log evidence/import_fixtures
 "$GODOT_BIN" --headless --path . --fixed-fps 120 --script tests/test_role_entry.gd > "$QA_ROOT/role-entry.log" 2>&1
 "$GODOT_BIN" --headless --path . --fixed-fps 120 --script tests/test_role_entry.gd -- --restore-roles > "$QA_ROOT/role-restart.log" 2>&1
 "$GODOT_BIN" --headless --path . --fixed-fps 120 --script tests/model_fit.gd -- "$PWD/samples/models/gawr_gura.glb" "$PWD/samples/models/latias.glb" > "$QA_ROOT/model-fit.log" 2>&1
-for suite in flight melee npc motion_pack save_roles save_slots save_ui loadout_ui; do
+for suite in flight melee npc motion_pack save_roles save_slots save_ui loadout_ui gun gun_fx kart library_subtypes save_modules; do
     "$GODOT_BIN" --headless --path . --fixed-fps 120 --script "tests/test_$suite.gd" > "$QA_ROOT/$suite.log" 2>&1
 done
 cp evidence/role_entry.json evidence/role_restart.json evidence/model_fit.json evidence/flight.json evidence/melee.json evidence/npc_system.json evidence/motion_pack.json "$PROJECT_ROOT/evidence/"
@@ -37,4 +37,7 @@ cp "$QA_ROOT/save_roles.log" "$PROJECT_ROOT/evidence/save_roles.log"
 "$GODOT_BIN" --headless --path . --fixed-fps 120 --script tests/test_player_restore.gd -- --read > "$QA_ROOT/player-read.log" 2>&1
 cp evidence/checkpoint_create.json evidence/checkpoint_reload.json evidence/player_restore_write.json evidence/player_restore_read.json evidence/save_slots_ui.json evidence/loadout_ui.json "$PROJECT_ROOT/evidence/"
 cp "$QA_ROOT/save_slots.log" "$PROJECT_ROOT/evidence/save_slots_result.log"
+"$GODOT_BIN" --headless --path . --fixed-fps 120 --script tests/test_driving_loadout.gd > "$QA_ROOT/driving-loadout.log" 2>&1
+"$GODOT_BIN" --headless --path . --fixed-fps 120 --script tests/test_driving_loadout.gd -- --reload > "$QA_ROOT/driving-loadout-restart.log" 2>&1
+cp evidence/gun.json evidence/gun_fx.json evidence/kart.json evidence/library_subtypes.json evidence/save_modules.json evidence/driving_loadout*.json "$PROJECT_ROOT/evidence/"
 printf 'PASS: see evidence/; isolated user data: %s\n' "$QA_ROOT"

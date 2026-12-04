@@ -1,0 +1,30 @@
+{
+  "checks": {
+    "camera_mode_type": true,
+    "combined_vehicle_limit": true,
+    "custom_gun_state": true,
+    "default_ammo_supported": true,
+    "gun_requires_asset": true,
+    "invalid_writes_preserve_previous": true,
+    "melee_has_no_ammo": true,
+    "missing_model_ids": true,
+    "reject_ammo_[]": true,
+    "reject_ammo_{\"ammo\":\"2\",\"reserve\":3}": true,
+    "reject_ammo_{\"ammo\":-1,\"reserve\":5}": true,
+    "reject_ammo_{\"ammo\":0.3,\"reserve\":0}": true,
+    "reject_ammo_{\"ammo\":1,\"reserve\":-1}": true,
+    "reject_ammo_{\"ammo\":1,\"reserve\":91}": true,
+    "reject_ammo_{\"ammo\":19,\"reserve\":5}": true,
+    "reject_ammo_{\"ammo\":1}": true,
+    "reject_ammo_{\"ammo\":2,\"reserve\":null}": true,
+    "reload_chase_view": true,
+    "reverse_speed_and_seat": true,
+    "save_chase_view": true,
+    "save_cockpit_and_empty_magazine": true,
+    "single_driver_across_kinds": true,
+    "unknown_weapon_kind": true,
+    "v1_defaults": true,
+    "v2_defaults": true
+  },
+  "passed": true
+}

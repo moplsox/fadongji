@@ -1,0 +1,12 @@
+{
+  "checks": {
+    "driver_and_first_person_after_restart": true,
+    "loaded_gun_fires": true,
+    "one_ground_car_no_aircraft": true,
+    "retained_gun_on_foot": true,
+    "saved_gun_ammo": true,
+    "source_absent_ak47_asuka__blood_strike.glb": true,
+    "source_absent_candy_kart__sugar_rush_free_to_download.glb": true
+  },
+  "passed": true
+}
