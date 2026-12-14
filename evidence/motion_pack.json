@@ -9,11 +9,11 @@
 			"check": "gawr_gura / default patrol",
 			"details": {
 				"left_step_opposite_hand": true,
-				"left_wrist_range_m": 0.439424514770508,
-				"maximum_wrist_sideways_from_shoulder_m": 0.0919370651245117,
-				"minimum_wrist_below_shoulder_m": 0.375297844409943,
+				"left_wrist_range_m": 0.413433074951172,
+				"maximum_wrist_sideways_from_shoulder_m": 0.157337188720703,
+				"minimum_wrist_below_shoulder_m": 0.363481819629669,
 				"right_step_opposite_hand": true,
-				"right_wrist_range_m": 0.439426898956299,
+				"right_wrist_range_m": 0.413434982299805,
 				"travel_m": 1.39582252502441,
 				"walk_frames": 134
 			},
@@ -39,11 +39,11 @@
 			"check": "gawr_gura / brisk patrol",
 			"details": {
 				"left_step_opposite_hand": true,
-				"left_wrist_range_m": 0.551536560058594,
-				"maximum_wrist_sideways_from_shoulder_m": 0.0680150985717773,
-				"minimum_wrist_below_shoulder_m": 0.349107205867767,
+				"left_wrist_range_m": 0.544245719909668,
+				"maximum_wrist_sideways_from_shoulder_m": 0.133786201477051,
+				"minimum_wrist_below_shoulder_m": 0.336357474327087,
 				"right_step_opposite_hand": true,
-				"right_wrist_range_m": 0.551536083221436,
+				"right_wrist_range_m": 0.544244766235352,
 				"travel_m": 1.03122866153717,
 				"walk_frames": 99
 			},
@@ -58,11 +58,11 @@
 			"check": "pomni-no-labels / default patrol",
 			"details": {
 				"left_step_opposite_hand": true,
-				"left_wrist_range_m": 0.284606456756592,
-				"maximum_wrist_sideways_from_shoulder_m": 0.0720853805541992,
-				"minimum_wrist_below_shoulder_m": 0.283517718315125,
+				"left_wrist_range_m": 0.265215873718262,
+				"maximum_wrist_sideways_from_shoulder_m": 0.123103618621826,
+				"minimum_wrist_below_shoulder_m": 0.273780345916748,
 				"right_step_opposite_hand": true,
-				"right_wrist_range_m": 0.277866363525391,
+				"right_wrist_range_m": 0.25698709487915,
 				"travel_m": 1.39582252502441,
 				"walk_frames": 134
 			},
@@ -88,11 +88,11 @@
 			"check": "pomni-no-labels / brisk patrol",
 			"details": {
 				"left_step_opposite_hand": true,
-				"left_wrist_range_m": 0.418160438537598,
-				"maximum_wrist_sideways_from_shoulder_m": 0.0535907745361328,
-				"minimum_wrist_below_shoulder_m": 0.267381370067596,
+				"left_wrist_range_m": 0.411517143249512,
+				"maximum_wrist_sideways_from_shoulder_m": 0.105993747711182,
+				"minimum_wrist_below_shoulder_m": 0.256811261177063,
 				"right_step_opposite_hand": true,
-				"right_wrist_range_m": 0.423556804656982,
+				"right_wrist_range_m": 0.418080806732178,
 				"travel_m": 1.03122866153717,
 				"walk_frames": 99
 			},

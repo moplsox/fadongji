@@ -1,0 +1,62 @@
+{
+	"checks": {
+		"camera_returns_fully": {
+			"detail": "(0.68669, 1.62, 3.184651)",
+			"passed": true
+		},
+		"camera_returns_gradually": {
+			"detail": "(0.198808, 1.62, 0.922008)",
+			"passed": true
+		},
+		"ceiling_prevents_standing": {
+			"detail": "",
+			"passed": true
+		},
+		"crouch_lowers_eyes_and_capsule": {
+			"detail": "(0.689533, 1.064127, 3.197837)",
+			"passed": true
+		},
+		"first_person_starts_at_eyes": {
+			"detail": "",
+			"passed": true
+		},
+		"jump_in_chase_view": {
+			"detail": "1.18128573894501",
+			"passed": true
+		},
+		"landing": {
+			"detail": "-0.02490489557385",
+			"passed": true
+		},
+		"move_beneath_beam": {
+			"detail": "(0.0, 0.0, -2.25)",
+			"passed": true
+		},
+		"return_to_first_person": {
+			"detail": "",
+			"passed": true
+		},
+		"shoulder_camera_keeps_aim": {
+			"detail": "(0.69, 1.62, 3.2)",
+			"passed": true
+		},
+		"stand_after_leaving_beam": {
+			"detail": "(-9.0, -0.004186, 4.411379)",
+			"passed": true
+		},
+		"tight_wall_hides_body": {
+			"detail": "(0.059297, 1.62, 0.275)",
+			"passed": true
+		},
+		"upward_gaze_stays_above_floor": {
+			"detail": "(-8.676562, 0.170736, 7.467286)",
+			"passed": true
+		},
+		"wall_retracts_camera": {
+			"detail": "0.9375",
+			"passed": true
+		}
+	},
+	"engine": "4.7.2-stable (official)",
+	"failures": 0
+}

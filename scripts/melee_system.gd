@@ -99,7 +99,7 @@ func equip(id: String, weapon_kind: String = "melee") -> bool:
 	_hand.position = REST_POSITION
 	_hand.rotation_degrees = REST_ROTATION
 	if kind == "gun": gun.start(prepared)
-	_update_viewmodels()
+	refresh_views()
 	return true
 
 func equipped() -> bool:
@@ -125,18 +125,22 @@ func unequip() -> void:
 	_feedback_time = 0
 	_ready_again = false
 	_swing_hit.clear()
-	_update_viewmodels()
+	refresh_views()
 
 func set_riding(value: bool) -> void:
 	_riding = value
-	_update_viewmodels()
+	refresh_views()
 
-func _update_viewmodels() -> void:
+func suspend_views() -> void:
+	_overlay.hide()
+	if kind == "gun": gun.cancel()
+
+func refresh_views() -> void:
 	var grab_model := game.player.camera.get_node_or_null("GrabViewModel") as Node3D
 	if grab_model:
-		grab_model.visible = not _riding and not equipped()
+		grab_model.visible = not _riding and not equipped() and not game.player.third_person
 	if is_instance_valid(_overlay):
-		_overlay.visible = equipped() and _on_foot()
+		_overlay.visible = equipped() and _on_foot() and not game.player.third_person
 		_viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE if equipped() else SubViewport.UPDATE_DISABLED
 
 func clear_all() -> void:
@@ -162,12 +166,12 @@ func _start_attack() -> void:
 	_ready_again = false
 
 func _on_foot() -> bool:
-	return not _riding and not _focus_lost and game.player.active and game.player.camera.current and not game.ui.is_open()
+	return not _riding and not _focus_lost and game.player.active and game.player.camera.current and not game.player.orbiting and not game.ui.is_open()
 
 func _physics_process(delta: float) -> void:
 	if not equipped(): return
 	var on_foot := _on_foot()
-	_overlay.visible = on_foot
+	_overlay.visible = on_foot and not game.player.third_person
 	if kind == "gun":
 		if on_foot:
 			gun.tick(delta)
@@ -229,7 +233,10 @@ func _sample_arc(old_t: float, t: float, style: Dictionary) -> void:
 		var horizontal := lerpf(style.start_angle,style.end_angle,phase)
 		var vertical := lerpf(0.18,-0.23,phase) if _attack == 2 else -0.075
 		var direction := cam.global_basis * Vector3(sin(horizontal), vertical, -cos(horizontal)).normalized()
-		var query := PhysicsRayQueryParameters3D.create(cam.global_position, cam.global_position + direction * REACH)
+		var origin := cam.global_position
+		if game.player.third_person:
+			origin = game.player.global_position + Vector3.UP * (0.92 if game.player.crouching else 1.4)
+		var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * REACH)
 		query.exclude = [game.player.get_rid()]
 		query.hit_from_inside = true
 		var hit := space.intersect_ray(query)

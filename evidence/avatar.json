@@ -1,0 +1,119 @@
+{
+	"checks": {
+		"V loads Gura": {
+			"detail": "",
+			"passed": true
+		},
+		"file picker swaps actor": {
+			"detail": "",
+			"passed": true
+		},
+		"first-person tool hidden": {
+			"detail": "",
+			"passed": true
+		},
+		"gawr_gura action and world flash": {
+			"detail": "",
+			"passed": true
+		},
+		"gawr_gura first person returns": {
+			"detail": "",
+			"passed": true
+		},
+		"gawr_gura locomotion": {
+			"detail": [
+				"walk",
+				"run",
+				"jump",
+				"crouch",
+				"crouch_walk"
+			],
+			"passed": true
+		},
+		"gawr_gura stow accessory": {
+			"detail": "",
+			"passed": true
+		},
+		"gawr_gura swinging with hand": {
+			"detail": "",
+			"passed": true
+		},
+		"gawr_gura two-hand placement": {
+			"detail": [
+				0.0472603514790535,
+				0.0608566664159298
+			],
+			"passed": true
+		},
+		"gawr_gura unarmed gesture": {
+			"detail": 0.462285041809082,
+			"passed": true
+		},
+		"missing rig preserves active scene": {
+			"detail": "",
+			"passed": true
+		},
+		"open character library": {
+			"detail": "",
+			"passed": true
+		},
+		"orbit release restores heading": {
+			"detail": "",
+			"passed": true
+		},
+		"orbit shows the front independently": {
+			"detail": "",
+			"passed": true
+		},
+		"pomni-no-labels action and world flash": {
+			"detail": "",
+			"passed": true
+		},
+		"pomni-no-labels first person returns": {
+			"detail": "",
+			"passed": true
+		},
+		"pomni-no-labels locomotion": {
+			"detail": [
+				"walk",
+				"run",
+				"jump",
+				"crouch",
+				"crouch_walk"
+			],
+			"passed": true
+		},
+		"pomni-no-labels stow accessory": {
+			"detail": "",
+			"passed": true
+		},
+		"pomni-no-labels swinging with hand": {
+			"detail": "",
+			"passed": true
+		},
+		"pomni-no-labels two-hand placement": {
+			"detail": [
+				0.0345308668911457,
+				0.0723289251327515
+			],
+			"passed": true
+		},
+		"pomni-no-labels unarmed gesture": {
+			"detail": 0.336848735809326,
+			"passed": true
+		},
+		"restore model and view": {
+			"detail": "",
+			"passed": true
+		},
+		"unrigged model does not replace avatar": {
+			"detail": "",
+			"passed": true
+		},
+		"write scene with avatar": {
+			"detail": "",
+			"passed": true
+		}
+	},
+	"failures": 0
+}

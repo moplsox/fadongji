@@ -25,6 +25,10 @@ var strike_sent := false
 var seek_in := 0.0
 var weapon_node: Node3D
 var rng := RandomNumberGenerator.new()
+var activity := ""
+var activity_time := 0.0
+var face_toward := Vector3.ZERO
+var speech := Label3D.new()
 
 func setup(owner_service: Node3D, visual: Node3D, bounds: AABB, id: String, weapon: Node3D, weapon_bounds: AABB, wid: String, health: int, uid: String, use_fists := false) -> void:
 	service = owner_service
@@ -65,6 +69,17 @@ func setup(owner_service: Node3D, visual: Node3D, bounds: AABB, id: String, weap
 	title.modulate = Color("a9e3d4")
 	add_child(title)
 	title.text = "%d / 100" % hp
+	if ResourceLoader.exists("res://assets/fonts/NotoSansCJK-Regular.ttc"):
+		speech.font = load("res://assets/fonts/NotoSansCJK-Regular.ttc")
+	speech.pixel_size = 0.0026
+	speech.font_size = 48
+	speech.outline_size = 13
+	speech.outline_modulate = Color("112936")
+	speech.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	speech.position.y = 2.03
+	speech.modulate = Color("fff6d5")
+	speech.hide()
+	add_child(speech)
 	home = global_position
 	_pick_destination()
 
@@ -87,18 +102,41 @@ func _choose_target() -> Node3D:
 	var nearest := 4.3
 	for other in service.get_children():
 		if other == self or not other.is_in_group("sandbox_npc") or other.hp <= 0: continue
+		if other.activity != "" or (not weapon_node and not other.weapon_node): continue
 		var distance := global_position.distance_to(other.global_position)
 		if distance < nearest and _line_clear(other):
 			nearest = distance
 			selected = other
 	return selected
 
+func perform(pose: String, look_at_point: Vector3, duration: float, line := "") -> void:
+	activity = pose
+	face_toward = look_at_point
+	activity_time = duration
+	aim_for = null
+	speech.text = line
+	speech.visible = not line.is_empty()
+	title.visible = not speech.visible
+	if weapon_node: weapon_node.visible = false
+	rig.play_state(pose, true)
+
+func end_activity() -> void:
+	activity = ""
+	activity_time = 0.0
+	seek_in = 0.0
+	speech.hide()
+	title.show()
+	if weapon_node: weapon_node.visible = true
+
 func _physics_process(delta: float) -> void:
 	if not service or not is_instance_valid(service.game) or not service.game.playing: return
 	if service.game.ui.is_open(): return
 	if hp <= 0: return
+	if activity != "":
+		activity_time -= delta
+		if activity_time <= 0: end_activity()
 	seek_in -= delta
-	if seek_in <= 0:
+	if seek_in <= 0 and activity == "":
 		aim_for = _choose_target()
 		seek_in = 0.3
 	cooldown = maxf(0,cooldown-delta)
@@ -106,6 +144,7 @@ func _physics_process(delta: float) -> void:
 	change_in -= delta
 	if change_in <= 0: _pick_destination()
 	var goal := wander
+	if activity != "": goal = face_toward
 	var has_target := is_instance_valid(aim_for) and not aim_for.is_queued_for_deletion()
 	if has_target: goal = aim_for.global_position
 	var direction := goal-global_position
@@ -118,6 +157,9 @@ func _physics_process(delta: float) -> void:
 	var reach := FIST_RANGE if uses_fists else BAT_RANGE
 	if reaction > 0:
 		animation = "hit"
+		speed = 0.0
+	elif activity != "":
+		animation = activity
 		speed = 0.0
 	elif swing > 0:
 		swing -= delta
@@ -151,7 +193,7 @@ func _physics_process(delta: float) -> void:
 			speed = 0.0
 			animation = "idle"
 			if not has_target: _pick_destination()
-	if direction.length_squared()>0.01 and (speed>0 or has_target):
+	if direction.length_squared()>0.01 and (speed>0 or has_target or activity != ""):
 		rotation.y = lerp_angle(rotation.y,atan2(direction.x,direction.z),minf(1.0,delta*8.0))
 	velocity.x = direction.x*speed
 	velocity.z = direction.z*speed
@@ -172,6 +214,9 @@ func _physics_process(delta: float) -> void:
 
 func take_hit(damage: float, source: Node3D = null) -> void:
 	if hp <= 0 or not is_finite(damage) or damage<=0: return
+	if activity != "":
+		service.social.interrupt(self)
+		end_activity()
 	hp = maxi(0,hp-roundi(damage))
 	title.text = "%d / 100" % hp
 	reaction = 0.28

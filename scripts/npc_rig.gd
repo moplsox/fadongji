@@ -1,23 +1,44 @@
 extends Node3D
-## Builds four authored clips against the actual skeleton, retaining its bind axes.
+## Builds locomotion, gesture and interaction clips against each imported bind pose.
 ## Imported motion clips use the same AnimationPlayer as the built-in clips.
 
-const BRISK_SHA256 := "b5f7cd28458eed92e9ee0d2125edae2166aa1cd2005ff58a03f2c6758d2ac462"
+const BRISK_SHA256 := "e71a7b8d9de1956be990b289e52cd976675638752c6d84b953fe9bc05a940170"
+const Mapping = preload("res://scripts/rig_mapping.gd")
+const Poses = preload("res://scripts/body_poses.gd")
 const SLOTS := ["idle","walk","attack","hit"]
-const GURA_JOINTS := {"spine":"_07","head":"_011","arm_l":"_0115","arm_r":"_087","elbow_l":"_0117","elbow_r":"_089","hand_r":"_091","hand_l":"_0119","leg_l":"_0202","leg_r":"_0206","knee_l":"_0184","knee_r":"_0207",
+const GURA_JOINTS := {"spine":"_07","head":"_011","arm_l":"_0115","arm_r":"_087","elbow_l":"_0117","elbow_r":"_089","hand_r":"_091","hand_l":"_0119","leg_l":"_0202","leg_r":"_0206","knee_l":"_0184","knee_r":"_0207","foot_l":"_0204","foot_r":"_0208",
 	"finger_index":"_094","finger_index_mid":"_095","finger_middle":"_098","finger_middle_mid":"_099",
 	"finger_ring":"_0102","finger_ring_mid":"_0103","finger_pinky":"_0106","finger_pinky_mid":"_0107","thumb":"_0111"}
 const BONE_NAMES := {
-	"spine":["spine","chest","upperchest"], "head":["head"],
-	"arm_l":["arml","leftarm","leftupperarm","upperarml"],"arm_r":["armr","rightarm","rightupperarm","upperarmr"],
-	"elbow_l":["forearml","leftforearm","leftlowerarm","lowerarml"],"elbow_r":["forearmr","rightforearm","rightlowerarm","lowerarmr"],
-	"hand_r":["handr","righthand","wristr"],"hand_l":["handl","lefthand","wristl"],"leg_l":["legl","leftupleg","leftupperleg","thighl"],
-	"leg_r":["legr","rightupleg","rightupperleg","thighr"],"knee_l":["kneel","leftleg","leftlowerleg","shinl","calfl"],
-	"knee_r":["kneer","rightleg","rightlowerleg","shinr","calfr"]
+	"spine":["spine","chest","upperchest","spine1","spine01","上半身"], "head":["head","頭"],
+	"foot_l":["footl","leftfoot","foot1l","anklel","左足首"], "foot_r":["footr","rightfoot","foot1r","ankler","右足首"],
+	"arm_l":["arml","leftarm","leftupperarm","upperarml","armleft","leftshoulderarm","左腕"],"arm_r":["armr","rightarm","rightupperarm","upperarmr","armright","rightshoulderarm","右腕"],
+	"elbow_l":["forearml","leftforearm","leftlowerarm","lowerarml","elbowl","forearmleft","左ひじ"],"elbow_r":["forearmr","rightforearm","rightlowerarm","lowerarmr","elbowr","forearmright","右ひじ"],
+	"hand_r":["handr","righthand","wristr","handright","右手首"],"hand_l":["handl","lefthand","wristl","handleft","左手首"],"leg_l":["legl","leftupleg","leftupperleg","thighl","upperlegl","uplegl","thighleft","左足"],
+	"leg_r":["legr","rightupleg","rightupperleg","thighr","upperlegr","uplegr","thighright","右足"],"knee_l":["kneel","leftleg","leftlowerleg","shinl","calfl","lowerlegl","shinleft","左ひざ"],
+	"knee_r":["kneer","rightleg","rightlowerleg","shinr","calfr","lowerlegr","shinright","右ひざ"]
 }
-const LENGTHS := {"idle":2.4,"walk":1.10,"attack":0.68,"hit":0.32,"punch":0.52}
+const LENGTHS := {
+	"idle":2.4, "walk":1.10, "attack":0.68, "hit":0.32, "punch":0.52,
+	"run":0.60, "jump":0.65, "crouch":1.8, "crouch_walk":0.92,
+	"talk":1.8, "wave":1.35, "volley":0.46, "kick":0.42, "hold":1.6, "shoot":0.2
+}
 # One cycle, in character-local degrees. x = sagittal, y = twist, z = lateral.
 const CLIPS := {
+	"kick":{
+		"spine":[Vector3(4,-7,0),Vector3(11,-13,6),Vector3(-7,13,7),Vector3(4,10,4),Vector3.ZERO],
+		"leg_r":[Vector3(8,0,0),Vector3(-21,-8,-4),Vector3(-57,-6,3),Vector3(-37,0,1),Vector3.ZERO],
+		"knee_r":[Vector3(35,0,0),Vector3(38,0,0),Vector3(6,0,0),Vector3(15,0,0),Vector3.ZERO],
+		"foot_r":[Vector3.ZERO,Vector3(14,12,0),Vector3(20,8,0),Vector3(6,3,0),Vector3.ZERO],
+		"leg_l":[Vector3(-4,0,0),Vector3(-8,0,0),Vector3(-5,0,0),Vector3.ZERO],
+		"knee_l":[Vector3(8,0,0),Vector3(15,0,0),Vector3(10,0,0),Vector3.ZERO],
+	},
+	"run":{"spine":[Vector3(11,-6,2),Vector3(14,0,0),Vector3(11,6,-2),Vector3(14,0,0),Vector3(11,-6,2)]},
+	"jump":{"leg_l":[Vector3(-12,0,0),Vector3(-52,0,0),Vector3(-30,0,0)],"leg_r":[Vector3(10,0,0),Vector3(19,0,0),Vector3(-18,0,0)],"knee_l":[Vector3(7,0,0),Vector3(62,0,0),Vector3(38,0,0)],"knee_r":[Vector3(22,0,0),Vector3(42,0,0),Vector3(30,0,0)]},
+	"talk":{"head":[Vector3(0,-3,0),Vector3(8,1,0),Vector3(-3,4,0),Vector3(4,2,-4),Vector3(0,-3,0)]},
+	"wave":{"head":[Vector3(0,0,0),Vector3(-4,-4,7),Vector3(0,0,0)]},
+	"volley":{"spine":[Vector3(3,0,0),Vector3(-10,0,0),Vector3(13,0,0),Vector3(3,0,0)]},
+	"hold":{}, "shoot":{}, "crouch":{}, "crouch_walk":{},
 	"idle":{"spine":[Vector3(-1,0,0),Vector3(2,0,0),Vector3(-1,0,0)],"head":[Vector3(0,-3,0),Vector3(0,3,0),Vector3(0,-3,0)]},
 	"walk":{"leg_l":[Vector3(-23,0,0),Vector3(24,0,0),Vector3(-23,0,0)],"leg_r":[Vector3(24,0,0),Vector3(-23,0,0),Vector3(24,0,0)],"knee_l":[Vector3(20,0,0),Vector3(3,0,0),Vector3(20,0,0)],"knee_r":[Vector3(3,0,0),Vector3(20,0,0),Vector3(3,0,0)],"arm_l":[Vector3(15,0,0),Vector3(-13,0,0),Vector3(15,0,0)],"arm_r":[Vector3(-13,0,0),Vector3(15,0,0),Vector3(-13,0,0)],"spine":[Vector3(0,-5,1),Vector3(0,5,-1),Vector3(0,-5,1)]},
 	"attack":{"spine":[Vector3.ZERO,Vector3(-6,-18,1),Vector3(12,24,-3),Vector3.ZERO],"arm_r":[Vector3.ZERO,Vector3(-50,-32,-18),Vector3(22,56,14),Vector3.ZERO],"elbow_r":[Vector3.ZERO,Vector3(-12,-12,-9),Vector3(15,24,2),Vector3.ZERO],"head":[Vector3.ZERO,Vector3(0,7,0),Vector3(-4,-11,0),Vector3.ZERO]},
@@ -41,12 +62,17 @@ static func skeleton_of(model: Node3D) -> Skeleton3D:
 	return best
 
 static func plain_bone(raw: String) -> String:
-	var name_part := raw.to_lower().get_slice(":",raw.count(":")).replace("mixamorig","")
+	var name_part := raw.to_lower().get_slice(":",raw.count(":"))
 	var last := name_part.rfind("_")
 	if last > 0 and name_part.substr(last+1).is_valid_int(): name_part = name_part.left(last)
+	for prefix in ["def-", "org-", "bip001 ", "bip01 ", "j_bip_", "cc_base_", "mixamorig1", "mixamorig"]:
+		name_part = name_part.trim_prefix(prefix)
+	# VRM and 3ds Max put the side before the bone, e.g. J_Bip_L_UpperArm.
+	if name_part.length() > 2 and name_part[0] in ["l", "r"] and name_part[1] in ["_", " ", "-", "."]:
+		name_part = name_part.substr(2) + name_part[0]
 	return name_part.replace(".","").replace("_","").replace("-","").replace(" ","")
 
-static func identify(sk: Skeleton3D) -> Dictionary:
+static func identify(sk: Skeleton3D, asset_id := "") -> Dictionary:
 	var mapped := {}
 	if sk == null: return mapped
 	var gura := sk.get_bone_count() == 296 and str(sk.get_bone_name(1)).ends_with("_04") and str(sk.get_bone_name(272)).ends_with("_0202")
@@ -59,12 +85,12 @@ static func identify(sk: Skeleton3D) -> Dictionary:
 			var plain := plain_bone(bone)
 			for key in BONE_NAMES:
 				if not mapped.has(key) and plain in BONE_NAMES[key]: mapped[key] = i
-	return mapped
+	return Mapping.resolve(sk, asset_id, mapped)
 
-func build(model: Node3D, asset_id: String, use_fists := false) -> bool:
+func build(model: Node3D, asset_id: String, _use_fists := false) -> bool:
 	skeleton = skeleton_of(model)
 	if not skeleton: return false
-	bones = identify(skeleton)
+	bones = identify(skeleton,asset_id)
 	for old: AnimationPlayer in model.find_children("*","AnimationPlayer",true,false):
 		old.stop()
 		old.active = false
@@ -87,7 +113,8 @@ func build(model: Node3D, asset_id: String, use_fists := false) -> bool:
 			if state == "walk": anim = preload("res://scripts/walk_clip_upgrade.gd").upgrade(self,anim,path)
 		if anim == null: anim = _animation(state)
 		clips.add_animation(state,anim)
-	if use_fists: clips.add_animation("punch",_animation("punch"))
+	for state in LENGTHS:
+		if not clips.has_animation(state): clips.add_animation(state,_animation(state))
 	play_state("idle")
 	return true
 
@@ -97,14 +124,27 @@ func track_path(index: int) -> NodePath:
 func _animation(state: String) -> Animation:
 	var anim := Animation.new()
 	anim.length = LENGTHS[state]
-	anim.loop_mode = Animation.LOOP_LINEAR if state in ["idle","walk"] else Animation.LOOP_NONE
+	anim.loop_mode = Animation.LOOP_LINEAR if state in ["idle","walk","talk","wave","run","hold","crouch","crouch_walk"] else Animation.LOOP_NONE
 	for key in bones:
 		if key in ["hand_r","hand_l"]: continue
 		var i: int = bones[key]
 		var track := anim.add_track(Animation.TYPE_ROTATION_3D)
 		anim.track_set_path(track,track_path(i))
-		if state == "walk" and key in ["arm_l","arm_r","elbow_l","elbow_r"]:
-			if _add_walk_arm(anim,track,key): continue
+		if key in ["arm_l","arm_r","elbow_l","elbow_r"]:
+			if Poses.arm_track(self,anim,track,key,state):
+				# Counterbalance the swing without assuming a particular shoulder bind axis.
+				if state == "kick" and key in ["arm_l","arm_r"]:
+					var sign_side := 1.0 if key == "arm_l" else -1.0
+					var frame: Quaternion = parent_frames[i]
+					for k in anim.track_get_key_count(track):
+						var t := anim.track_get_key_time(track,k)/anim.length
+						var angles := Vector3(0.58 * (1.0-2.0*t),0.0,0.68) * sign_side * sin(PI*t)
+						var delta := Basis.from_euler(angles).get_rotation_quaternion()
+						var pose_q: Quaternion = anim.track_get_key_value(track,k)
+						anim.track_set_key_value(track,k,(frame.inverse()*delta*frame*pose_q).normalized())
+				continue
+		if state in ["run","crouch","crouch_walk"]:
+			if Poses.lower_track(self,anim,track,key,state): continue
 		var keys: Array = CLIPS[state].get(key,[Vector3.ZERO,Vector3.ZERO])
 		if state == "punch" and str(key).begins_with("finger_"):
 			keys = [Vector3.ZERO,Vector3(0,0,52),Vector3(0,0,63),Vector3(0,0,47),Vector3.ZERO]
@@ -117,39 +157,6 @@ func _animation(state: String) -> Animation:
 			var pose: Quaternion = parent_q.inverse()*delta_q*parent_q*rest_rotation[i]
 			anim.rotation_track_insert_key(track,anim.length*k/(keys.size()-1),pose.normalized())
 	return anim
-
-# Aim both links from the imported pose. Some GLBs start in an A-pose,
-# others bend the forearm back toward the shoulder. A fixed rotation about
-# X on a horizontal humerus mostly twists the arm and barely moves the wrist.
-func _add_walk_arm(anim: Animation, track: int, role: String) -> bool:
-	var side := role.right(1)
-	var arm: int = bones.get("arm_"+side,-1)
-	var elbow: int = bones.get("elbow_"+side,-1)
-	var wrist: int = bones.get("hand_"+side,-1)
-	if arm < 0 or elbow < 0 or wrist < 0: return false
-	var upper := Vector3(reference_points[elbow] - reference_points[arm]).normalized()
-	var lower := Vector3(reference_points[wrist] - reference_points[elbow]).normalized()
-	if upper.is_zero_approx() or lower.is_zero_approx(): return false
-	var left := side == "l"
-	var outward := 1.0 if left else -1.0
-	var index := arm if role.begins_with("arm") else elbow
-	var parent: Quaternion = parent_frames[index]
-	# +Z faces forward. At left-foot contact the right hand passes forward.
-	for sample in 9:
-		var phase := float(sample)/8.0
-		var swing := cos(phase*TAU) * outward
-		var shoulder_pitch := deg_to_rad(27.0*swing + 3.0)
-		var elbow_flex := deg_to_rad(18.0 - 7.0*swing)
-		var upper_target := Vector3(0.20*outward,-1,0).normalized().rotated(Vector3.RIGHT,shoulder_pitch)
-		var lower_target := Vector3(0.08*outward,-1,0).normalized().rotated(Vector3.RIGHT,shoulder_pitch-elbow_flex)
-		var shoulder_delta := Quaternion(upper,upper_target)
-		var delta_rotation := shoulder_delta
-		if index == elbow:
-			# The elbow inherits the shoulder rotation through any twist bones.
-			delta_rotation = Quaternion(lower,(shoulder_delta.inverse()*lower_target).normalized())
-		var pose: Quaternion = parent.inverse()*delta_rotation*parent*rest_rotation[index]
-		anim.rotation_track_insert_key(track,anim.length*phase,pose.normalized())
-	return true
 
 func play_state(state: String, restart := false) -> void:
 	if slot == state and not restart: return

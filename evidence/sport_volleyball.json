@@ -1,0 +1,27 @@
+{
+	"checks": {
+		"clears_net": true,
+		"first_to_seven": true,
+		"jump_spike": true,
+		"landing_marker": true,
+		"manual_serve": true,
+		"net_fault": true,
+		"no_automatic_save_on_miss": true,
+		"npc_targets_open_space": true,
+		"opponent_intercepts": true,
+		"player_returns_to_npc": true,
+		"result_locked": true,
+		"short_shots": true,
+		"sideline_out": true,
+		"spike_beats_defender": true,
+		"waits_for_human_serve": true,
+		"walk_into_court": true,
+		"winner_serves_next": true
+	},
+	"drops": 7,
+	"peak_m": 4.65308427810669,
+	"score": [
+		7,
+		0
+	]
+}

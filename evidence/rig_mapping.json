@@ -1,0 +1,19 @@
+{
+	"checks": {
+		"character_import": true,
+		"common_humanoid_prefixes": true,
+		"complete_manual_pairing": true,
+		"find_custom_name": true,
+		"fixture_has_same_size": true,
+		"npc_uses_pairing": true,
+		"one_unmapped_arm": true,
+		"reject_crossed_arm_chains": true,
+		"reject_reused_joint": true,
+		"reopened_custom_pairing": true,
+		"reset_and_auto_detect": true,
+		"saved_and_returned": true,
+		"theater_uses_pairing": true,
+		"third_person_uses_pairing": true
+	},
+	"failures": 0
+}

@@ -17,10 +17,11 @@ var grid_enabled: bool = true
 var angle_enabled: bool = true
 var current_tool: String = "grab"
 
-const ROLE_NAMES := {"prop":"道具", "vehicle":"载具", "weapon":"武器", "npc":"NPC"}
-const IMPORT_ROLES := ["map","prop","vehicle","weapon","npc","gun","car"]
+const ROLE_NAMES := {"prop":"道具", "vehicle":"载具", "weapon":"武器", "npc":"NPC", "avatar":"主角"}
+const IMPORT_ROLES := ["map","prop","vehicle","weapon","npc","gun","car","avatar"]
 const SUBTYPE_NAMES := {"vehicle":"飞行", "car":"地面汽车", "weapon":"近战", "gun":"枪械"}
 const EXAMPLES := {
+	"avatar": [],
 	"prop": [["smoller_gura_-_gawr_gura_holomyth.glb", "Smoller Gura"], ["gawr_gura.glb", "Gawr Gura"]],
 	"vehicle": [["latias.glb", "Latias"]],
 	"weapon": [["naotas_bat_from_flcl_pbr.glb", "Naota 棒球棍"]],
@@ -49,6 +50,7 @@ const RETICLE_RECTS := [Rect2(-7,-1,5,2), Rect2(2,-1,5,2), Rect2(-1,-7,2,5), Rec
 const RETICLE_AXES := [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]
 var _reticle_lines: Array[ColorRect] = []
 var _context: Label
+var _social_line: Label
 var _status: Label
 var _tool_label: Label
 var _tool_keys: Label
@@ -153,6 +155,7 @@ func setup() -> void:
 	_import_kind.add_item("作为 NPC · 移动与互动")
 	_import_kind.add_item("武器 · 枪械")
 	_import_kind.add_item("载具 · 地面汽车")
+	_import_kind.add_item("作为主角 · 人形骨骼")
 	_import_row.add_child(_import_kind)
 	_dialog.get_vbox().add_child(_import_row)
 
@@ -195,6 +198,7 @@ func _local_button(title: String, callback: Callable) -> Button:
 func _clear_page(mode: String) -> void:
 	setup()
 	_mode = mode
+	if mode != "game": _toast_panel.hide()
 	for child in _page.get_children():
 		_page.remove_child(child)
 		child.queue_free()
@@ -206,7 +210,7 @@ func _clear_page(mode: String) -> void:
 	if mode == "game":
 		return
 	var veil := ColorRect.new()
-	veil.color = Color(0.025, 0.055, 0.078, 0.88 if mode != "main" else 0.74)
+	veil.color = Color(0.025, 0.055, 0.078, 0.88 if mode != "main" else 0.82)
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_page.add_child(veil)
 
@@ -233,7 +237,7 @@ func _shell(title: String, subtitle: String, back_event: String = "resume") -> V
 
 func show_main() -> void:
 	_clear_page("main")
-	var shell := _shell("造物场", "Z A O W U C H A N G    /    物理沙盒  ·  01", "")
+	var shell := _shell("造物场", "FIELDWORKS    /    单人物理沙盒", "")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 48)
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -251,21 +255,40 @@ func show_main() -> void:
 	var start := _button("＋   新建沙盒", "new_builtin")
 	start.add_theme_color_override("font_color", ACCENT)
 	left.add_child(start)
+	left.add_child(_button("自由探索    /    海港大地图", "explore_park"))
+	var sport := _button("海港运动公园   /   排球与五人制足球", "sports")
+	sport.add_theme_color_override("font_color", ACCENT)
+	left.add_child(sport)
 	left.add_child(_button("↗   导入本地地图  .glb", "import_map"))
 	left.add_child(_button("▤   读取存档", "open_saves"))
+	var theater_button := _button("小剧场   /   选剧本与拍摄", "theater")
+	theater_button.add_theme_color_override("font_color", ORANGE)
+	left.add_child(theater_button)
 	left.add_child(_button("退出", "quit"))
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	right.add_theme_constant_override("separation", 20)
+	right.add_theme_constant_override("separation", 12)
 	row.add_child(right)
-	right.add_child(_label("BUILD / TEST / REPEAT", 16, ACCENT))
-	right.add_child(_label("一个为实验准备的地方", 25))
-	var intro := _label("内置试验场已经就绪：斜坡、台阶、平台与四种物理道具。\n\n用 Q 打开建造面板，导入自己的作品；用抓取工具挪动它，再试着连接、堆叠。", 17, MUTED)
-	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	right.add_child(intro)
-	right.add_child(_label("桌面单人  /  本地资产  /  本地存档", 14, MUTED))
-	shell.add_child(_label("WASD 移动     鼠标观察     Q 建造     Esc 菜单", 14, MUTED))
+	var feature: Dictionary = preload("res://scripts/theater_plays.gd").presets()[0]
+	right.add_child(_label("今日放映    /    双人喜剧     ·     20 秒", 16, ORANGE))
+	var poster := TextureRect.new()
+	poster.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	poster.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	poster.custom_minimum_size.y = 418
+	poster.texture = ImageTexture.create_from_image(Image.load_from_file("res://assets/screens/delivery.jpg"))
+	right.add_child(poster)
+	var caption := HBoxContainer.new()
+	caption.add_theme_constant_override("separation", 18)
+	var title := _label(feature.title, 26)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	caption.add_child(title)
+	var play := _button("   直接开演   ", "theater_play", {"script": feature})
+	play.add_theme_color_override("font_color", ACCENT)
+	caption.add_child(play)
+	right.add_child(caption)
+	right.add_child(_label("顾客住在一楼，配送员却让她开窗往上看。", 16, PAPER))
+	shell.add_child(_label("WASD 移动     鼠标观察     V 视角     Q 工作台与换角     F6 小剧场     Esc 菜单", 14, MUTED))
 
 func show_pause() -> void:
 	_clear_page("pause")
@@ -280,6 +303,9 @@ func show_pause() -> void:
 	row.add_child(left)
 	left.add_child(_button("继续沙盒", "resume"))
 	left.add_child(_button("打开工作台", "library"))
+	left.add_child(_button("更换主角", "open_avatar"))
+	left.add_child(_button("海港运动公园   /   排球与五人制足球", "sports"))
+	left.add_child(_button("小剧场    /    F6", "theater"))
 	left.add_child(_button("导入 .glb 地图", "import_map"))
 	left.add_child(_button("导入 .glb 道具", "import_prop"))
 	left.add_child(_button("回到出生点", "respawn"))
@@ -306,6 +332,70 @@ func show_pause() -> void:
 	right.add_child(_button("管理已有存档", "open_saves"))
 	right.add_child(_label("提示：导入文件会复制到本地资源库，\n原始文件移走后仍可读档。", 15, MUTED))
 
+func show_sports(game: Node) -> void:
+	_clear_page("sports")
+	var shell := _shell("海港运动公园", "HARBOR PARK     /     选择比赛，亲自上场", "back_pause")
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation",16)
+	shell.add_child(bar)
+	bar.add_child(_label("上场角色",18,ACCENT))
+	var actor := OptionButton.new()
+	actor.custom_minimum_size = Vector2(286,46)
+	bar.add_child(actor)
+	var selected: String = game.avatar.asset_id
+	var options := {"sample:gura":"Gura", "sample:pomni":"Pomni"}
+	for row in game.library_entries():
+		if row.id == selected or row.get("rigged",false) or row.get("role") == "npc":
+			if row.get("kind") != "prop": continue
+			options[row.id] = row.name
+	for id in options:
+		actor.add_item(options[id])
+		actor.set_item_metadata(actor.item_count-1,id)
+		if id == selected: actor.select(actor.item_count-1)
+	var note := _label("在沙盒的 Q → 主角中导入更多人形模型。",16,MUTED)
+	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(note)
+	if not game.playing or game.gates:
+		bar.add_child(_button("步行探索海港  →", "explore_park"))
+	var row := HBoxContainer.new()
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.add_theme_constant_override("separation",24)
+	shell.add_child(row)
+	for sport in ["volleyball","futsal"]:
+		var volleyball: bool = sport == "volleyball"
+		var frame := PanelContainer.new()
+		frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		frame.add_theme_stylebox_override("panel",_box(INK,BORDER,12))
+		row.add_child(frame)
+		var stack := VBoxContainer.new()
+		stack.add_theme_constant_override("separation",14)
+		frame.add_child(stack)
+		var photo := TextureRect.new()
+		photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		photo.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		var path := "res://assets/screens/%s.jpg" % sport
+		if FileAccess.file_exists(path):
+			photo.texture = ImageTexture.create_from_image(Image.load_from_file(path))
+		stack.add_child(photo)
+		stack.add_child(_label("01     /     单打     ·     先得 7 分" if volleyball else "02     /     两队各 5 人     ·     3 分钟",16,ACCENT if volleyball else ORANGE))
+		stack.add_child(_label("一对一排球" if volleyball else "五人制足球",30))
+		var guide := "左键或 E 发球、回球，右键轻吊，跳起后左键扣球。\n蓝圈指示瞄准位置，跑向黄圈，变绿时击球。" if volleyball else "和四名队友攻向橙队球门。按住左键蓄力，松开射门。\n右键传球，E 要球或传球，F 近身抢断。"
+		stack.add_child(_label(guide,17,PAPER))
+		var button := _local_button("上场打排球" if volleyball else "上场踢足球",func():
+			action.emit("play_sport",{"kind":sport,"actor":actor.get_selected_metadata()}))
+		button.custom_minimum_size.y = 50
+		button.add_theme_color_override("font_color",ACCENT if volleyball else ORANGE)
+		stack.add_child(button)
+	shell.add_child(_label("WASD 移动     Shift 跑     空格 跳     V 视角     按住 C 跟球     Tab 精简界面     Esc 暂停或退出比赛",15,MUTED))
+
+func show_theater(theater: Node) -> void:
+	_clear_page("theater")
+	_toast_panel.hide()
+	var editor = preload("res://scripts/theater_ui.gd").new()
+	_page.add_child(editor)
+	editor.setup(self, theater)
+
 func show_library(entries: Array, role: String = "", preferred_id: String = "") -> void:
 	_entries = entries
 	if EXAMPLES.has(role) and role != _library_role:
@@ -324,7 +414,8 @@ func show_library(entries: Array, role: String = "", preferred_id: String = "") 
 		"weapon":"选择模型装备到手中，在场景中按左键挥击。",
 		"gun":"装备模型后按左键开火，按 R 装填。",
 		"car":"召唤汽车后靠近车身，按 E 上车。",
-		"npc":"选择模型和手持装备，在前方地面生成角色。"
+		"npc":"生成后，靠近角色按 E 交谈，按 B 邀请打排球。",
+		"avatar":"选择人形角色，或导入带骨骼的 GLB。按 V 切换第一与第三人称。"
 	}
 	var shell := _shell("工作台", subtitles[_library_role])
 	var tabs := HBoxContainer.new()
@@ -332,11 +423,15 @@ func show_library(entries: Array, role: String = "", preferred_id: String = "") 
 	shell.add_child(tabs)
 	for key: String in ROLE_NAMES:
 		var destination: String = _tab_subtype.get(key, key)
-		var tab := _local_button(ROLE_NAMES[key], show_library.bind(entries, destination))
+		var tab := _button("主角", "open_avatar") if key == "avatar" else _local_button(ROLE_NAMES[key], show_library.bind(entries, destination))
 		tab.toggle_mode = true
 		tab.button_pressed = key == tab_key
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tabs.add_child(tab)
+	var theater_tab := _button("小剧场", "theater")
+	theater_tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	theater_tab.add_theme_color_override("font_color", ORANGE)
+	tabs.add_child(theater_tab)
 	var columns := HBoxContainer.new()
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	columns.add_theme_constant_override("separation", 18)
@@ -393,11 +488,15 @@ func show_library(entries: Array, role: String = "", preferred_id: String = "") 
 		_add_npc_options(right)
 	var actions := HBoxContainer.new()
 	right.add_child(actions)
-	var titles := {"prop":"开始放置", "vehicle":"召唤载具", "weapon":"装备武器", "npc":"生成 NPC", "gun":"装备枪械", "car":"召唤汽车"}
+	var titles := {"avatar":"使用此主角 · 第三人称", "prop":"开始放置", "vehicle":"召唤载具", "weapon":"装备武器", "npc":"生成 NPC", "gun":"装备枪械", "car":"召唤汽车"}
 	_place_button = _local_button(titles[_library_role], _use_selected)
 	_place_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_place_button.add_theme_color_override("font_color", ACCENT)
 	actions.add_child(_place_button)
+	if _library_role == "avatar":
+		actions.add_child(_local_button("匹配骨骼", func(): action.emit("rig_mapping", {"id":_selected_id})))
+	if _library_role == "npc":
+		actions.add_child(_local_button("设为主角", func(): action.emit("choose_avatar", {"id": _selected_id})))
 	if tab_key == "weapon":
 		actions.add_child(_button("收起武器", "unequip_weapon"))
 	if _library_role == "prop":
@@ -547,7 +646,7 @@ func _use_selected() -> void:
 	var payload := {"id": _selected_id}
 	if _library_role == "npc":
 		payload["weapon_id"] = "" if _unarmed_only else _npc_weapon_id
-	var events := {"prop":"place_asset","vehicle":"summon_vehicle","weapon":"equip_weapon","npc":"spawn_npc","gun":"equip_gun","car":"summon_car"}
+	var events := {"avatar":"choose_avatar","prop":"place_asset","vehicle":"summon_vehicle","weapon":"equip_weapon","npc":"spawn_npc","gun":"equip_gun","car":"summon_car"}
 	action.emit(events[_library_role], payload)
 
 func _entries_for_role(role: String) -> Array:
@@ -558,7 +657,9 @@ func _entries_for_role(role: String) -> Array:
 			continue
 		if role != "prop" and str(entry.get("id","")).begins_with("builtin:"):
 			continue
-		if entry.get("role", "") == role:
+		if role == "avatar" and entry.get("role", "") != "npc" and not entry.get("rigged", false):
+			continue
+		if entry.get("role", "") == role or (role == "avatar" and entry.get("role", "") == "npc"):
 			recommended.append(entry)
 		else:
 			all.append(entry)
@@ -700,10 +801,16 @@ func set_preview(node: Node3D) -> void:
 		_preview_center = bounds.get_center()
 		node.position = -_preview_center
 		var radius: float = maxf(bounds.size.length() * 0.5, 0.2)
-		_preview_camera.position = Vector3(1.3, 0.8, 1.7).normalized() * radius * 3.4
+		if _library_role in ["avatar", "npc"]:
+			_preview_camera.position = Vector3(0.16, 0.08, 1.0).normalized() * maxf(bounds.size.y, bounds.size.x * 0.7) * 1.13
+			_preview_camera.near = maxf(0.001, bounds.size.y * 0.01)
+			_preview_camera.fov = 53
+		else:
+			_preview_camera.position = Vector3(1.3, 0.8, 1.7).normalized() * radius * 3.4
 		_preview_camera.look_at(Vector3.ZERO)
-	node.scale = _preview_base_scale * scale_value
-	node.position = -_preview_center * scale_value
+	var scale_factor := scale_value if _library_role == "prop" else 1.0
+	node.scale = _preview_base_scale * scale_factor
+	node.position = -_preview_center * scale_factor
 
 func _visual_bounds(node: Node3D, origin: Node3D) -> AABB:
 	var result := AABB()
@@ -838,7 +945,7 @@ func show_import(kind: String) -> void:
 	setup()
 	_motion_slot = ""
 	_motion_target = ""
-	_import_row.show()
+	_import_row.visible = _mode != "theater"
 	_dialog.current_dir = _model_directory
 	_import_kind.select(maxi(IMPORT_ROLES.find(kind),0))
 	_dialog.title = "导入模型 GLB"
@@ -907,6 +1014,10 @@ func _make_hud() -> Control:
 	_tool_keys = _label("左键 抓取 / 放置   ·   滚轮 调距   ·   R＋鼠标 旋转   ·   F 冻结\nQ 建造   ·   C 复制   ·   Delete 删除   ·   Ctrl/Cmd＋Z 撤销   ·   Esc 菜单", 13, MUTED)
 	_tool_keys.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_tool_keys)
+	_social_line = _label("", 19, PAPER)
+	_social_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_social_line.hide()
+	row.add_child(_social_line)
 	_readout = _label("", 21, PAPER)
 	_readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	row.add_child(_readout)
@@ -918,13 +1029,27 @@ func set_reticle_spread(slope: float, fov_degrees: float) -> void:
 	for i in _reticle_lines.size():
 		_reticle_lines[i].position = RETICLE_RECTS[i].position + RETICLE_AXES[i] * pixels
 
-func set_hud(tool: String, hint: String, status: String = "", readout: String = "") -> void:
+func set_hud(tool: String, hint: String, status: String = "", readout: String = "", third_person := false) -> void:
 	setup()
 	_tool_label.text = tool
 	_readout.visible = not readout.is_empty()
 	_readout.text = readout
 	_context.text = hint
-	if "枪械" in tool or "GUN" in tool:
+	var social := "SOCIAL" in tool
+	_social_line.visible = social
+	_tool_keys.visible = not social
+	_context.visible = not social and tool != "环视"
+	for line in _reticle_lines: line.visible = tool != "环视"
+	if social:
+		# Keep the actor's face, the net and the ball free of text.
+		_social_line.text = hint.get_slice("\n", 0)
+		_readout.text = hint.get_slice("\n", 1) if "\n" in hint else ""
+		_readout.visible = not _readout.text.is_empty()
+	elif tool == "球场入口":
+		_tool_keys.text = "单击左键或按 E 上场     ·     退出比赛后回到这里     ·     M 海港地图     ·     F6 小剧场"
+	elif tool == "环视":
+		_tool_keys.text = hint
+	elif "枪械" in tool or "GUN" in tool:
 		_tool_keys.text = "左键 点射 / 按住连发   ·   R 装填   ·   1 收起   ·   Q 工作台   ·   Esc 菜单"
 	elif "汽车" in tool or "CAR" in tool:
 		_tool_keys.text = "W / S 油门 / 倒车   ·   A / D 转向   ·   空格 刹车   ·   V 切换视角   ·   E 上下车   ·   Esc 菜单"
@@ -942,7 +1067,7 @@ func set_hud(tool: String, hint: String, status: String = "", readout: String = 
 		_tool_keys.text = "左键 依次选择两个道具的连接点   ·   已连接道具可一起搬运\n1 抓取   ·   2 焊接   ·   3 铰链   ·   Q 建造   ·   Ctrl/Cmd＋Z 撤销   ·   Esc 菜单"
 	else:
 		current_tool = "grab"
-		_tool_keys.text = "按住左键 抓取   ·   滚轮 调距   ·   R＋鼠标 旋转   ·   F 冻结 / 解冻\n1/2/3 切换工具   ·   Q 建造   ·   C 复制   ·   Delete 删除   ·   Ctrl/Cmd＋Z 撤销   ·   Esc 菜单"
+		_tool_keys.text = "按住左键 抓取   ·   滚轮 调距   ·   R＋鼠标 旋转   ·   F 冻结 / 解冻%s\n1/2/3 工具   ·   Q 工作台   ·   V 视角   ·   Ctrl 蹲行   ·   F6 小剧场   ·   Esc 菜单" % ("   ·   右键 挥拳   ·   按住 Alt 环视" if third_person else "")
 	if not status.is_empty():
 		_status.text = status
 
@@ -962,10 +1087,13 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.physical_keycode != KEY_ESCAPE:
 		return
-	if _mode in ["game", "main"] or (is_instance_valid(_dialog) and _dialog.visible):
+	if not visible or _mode in ["game", "main"] or (is_instance_valid(_dialog) and _dialog.visible):
 		return
 	get_viewport().set_input_as_handled()
-	action.emit("back_pause" if _mode == "saves" else "resume", {})
+	if _mode == "rig_mapping":
+		action.emit("open_avatar", {"id":_selected_id})
+		return
+	action.emit("back_pause" if _mode in ["saves","sports"] else "resume", {})
 
 func _process(delta: float) -> void:
 	if _toast_time > 0:

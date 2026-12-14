@@ -56,3 +56,9 @@ blender --background --python tools/generate_assets.py -- --output .
 发布后的外观更新必须保留 `fieldworks_id`、原点和默认尺寸；改变尺寸或原点时，创建新变体并分配新的 `fieldworks_id`，例如 `crate_tall_v1`。生成脚本的 `save_export()` 在 Blender 导出后把该字段写入 GLB 的 JSON 块，并保留二进制网格块及 4 字节对齐。游戏导入资产后会管理自己的本地副本与稳定 ID；重新导出的源文件应通过游戏的同 ID 资源更新流程使用，切勿手动覆盖本机资源库中的缓存文件。
 
 资产生成已经实际运行并检查了 GLB 容器、自包含缓冲、材质、节点与碰撞命名。游戏内移动、抓取、堆叠和读档验收以项目主 README 的实际记录为准。
+
+## 海港大地图
+
+[海港源文件](sources/harbor_sports.blend) 和 [运行时地图](maps/harbor_sports.glb) 同源。制作命令见 [项目说明](../README.md)。`tools/generate_arena.py` 负责交通、海岸、运动设施、导出及资源 ID，`tools/harbor_west.py`、`tools/harbor_east.py`、`tools/harbor_south.py` 分别生成港区、商业区和公园。导出的 31 张纹理全部内嵌。制作坐标以足球场中心为原点，正北沿 −Z，海港排球场中心为 (24, 0, 0)。舞台中心为 (6, 0.68, 121)。保留这些基准点和 `SpawnPoint` 以便场景存档、比赛和定点剧场继续对齐。
+
+`harbor/` 保存海面、天空和幕墙着色器。光圈由 `scripts/harbor_gates.gd` 添加，球场标线、挡网、台阶与平地由地图中的 `COLLIDER_` 网格定义。大地图中的货柜属于固定布景。可抓取的货柜应另外导出为单独道具。导览底图是场景正上方的正交相机实拍，具体生成命令在 [验收说明](../evidence/README.md)。

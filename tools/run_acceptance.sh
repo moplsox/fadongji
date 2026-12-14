@@ -28,10 +28,14 @@ cp evidence/acceptance_*.json evidence/acceptance_*.log evidence/import_fixtures
 "$GODOT_BIN" --headless --path . --fixed-fps 120 --script tests/test_role_entry.gd > "$QA_ROOT/role-entry.log" 2>&1
 "$GODOT_BIN" --headless --path . --fixed-fps 120 --script tests/test_role_entry.gd -- --restore-roles > "$QA_ROOT/role-restart.log" 2>&1
 "$GODOT_BIN" --headless --path . --fixed-fps 120 --script tests/model_fit.gd -- "$PWD/samples/models/gawr_gura.glb" "$PWD/samples/models/latias.glb" > "$QA_ROOT/model-fit.log" 2>&1
-for suite in flight melee npc motion_pack walk_upgrade save_roles save_slots save_ui loadout_ui gun gun_fx kart library_subtypes save_modules; do
+for suite in flight melee npc motion_pack walk_upgrade player_camera avatar rig_mapping social theater sports park_entry park futsal match_audio save_roles save_slots save_ui loadout_ui gun gun_fx kart library_subtypes save_modules; do
     "$GODOT_BIN" --headless --path . --fixed-fps 120 --script "tests/test_$suite.gd" > "$QA_ROOT/$suite.log" 2>&1
 done
+"$GODOT_BIN" --headless --path . --fixed-fps 120 --script tests/test_sport_volleyball.gd -- --report > "$QA_ROOT/sport_volleyball.log" 2>&1
+"$GODOT_BIN" --headless --path . --fixed-fps 120 --script tests/test_locations.gd -- --park > "$QA_ROOT/locations.log" 2>&1
+cp evidence/locations.json evidence/park_entry.json evidence/park.json evidence/sports.json evidence/futsal.json evidence/sport_volleyball.json "$QA_ROOT/match_audio.log" "$PROJECT_ROOT/evidence/"
 cp evidence/role_entry.json evidence/role_restart.json evidence/model_fit.json evidence/flight.json evidence/melee.json evidence/npc_system.json evidence/motion_pack.json "$PROJECT_ROOT/evidence/"
+cp evidence/player_camera.json evidence/avatar.json evidence/rig_mapping.json evidence/social.json evidence/theater.json "$PROJECT_ROOT/evidence/"
 cp "$QA_ROOT/walk_upgrade.log" "$PROJECT_ROOT/evidence/walk_upgrade.log"
 cp "$QA_ROOT/save_roles.log" "$PROJECT_ROOT/evidence/save_roles.log"
 "$GODOT_BIN" --headless --path . --fixed-fps 120 --script tests/test_player_restore.gd > "$QA_ROOT/player-write.log" 2>&1

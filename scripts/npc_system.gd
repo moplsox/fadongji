@@ -2,13 +2,26 @@ extends Node3D
 
 const Actor = preload("res://scripts/npc_actor.gd")
 const Rig = preload("res://scripts/npc_rig.gd")
+const Social = preload("res://scripts/npc_social.gd")
 const LIMIT := 32
 const ModelFit = preload("res://scripts/model_fit.gd")
 var game: Node
 var last_error := ""
+var social := Social.new()
 
 func setup(host: Node) -> void:
 	game = host
+	social.setup(self)
+
+func _physics_process(delta: float) -> void:
+	if game and game.playing and not game.ui.is_open():
+		social.tick(delta)
+
+func handle_social_input(event: InputEvent) -> bool:
+	return social.handle_input(event)
+
+func social_hint() -> String:
+	return social.hint()
 
 static func is_gura_entry(entry: Dictionary) -> bool:
 	# Recognise the supplied model by contents, including older cached imports and renamed files.
@@ -77,6 +90,7 @@ func forget_target(target: Node3D) -> void:
 			actor.seek_in = 0.0
 
 func clear_all() -> void:
+	social.reset()
 	for actor in get_children():
 		remove_child(actor)
 		actor.queue_free()
@@ -100,6 +114,7 @@ func restore(states: Array) -> bool:
 					remove_child(actor)
 					actor.queue_free()
 			return false
+	social.reset()
 	for actor in existing:
 		remove_child(actor)
 		actor.queue_free()

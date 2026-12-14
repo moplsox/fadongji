@@ -1,0 +1,37 @@
+{
+	"checks": {
+		"activities_are_transient": true,
+		"actor_moves_sandbox_ball": true,
+		"actors_converse": true,
+		"actors_respond": true,
+		"autonomous_rally": true,
+		"autonomous_volleyball": true,
+		"ball_arcs_over_net": true,
+		"chat_starts": true,
+		"continue_conversation": true,
+		"first_choice": true,
+		"goodbye": true,
+		"invite_on_flat_ground": true,
+		"leave_court": true,
+		"map_change_clears_court": true,
+		"miss_ends_rally": true,
+		"nearby_actions": true,
+		"pause_preserves_rally": true,
+		"player_return_gesture": true,
+		"readable_chat_hud": true,
+		"rival_returns_ball": true,
+		"second_actor": true,
+		"second_choice": true,
+		"serve_and_resume": true,
+		"single_rally_prompt": true,
+		"spawn_from_workbench": true,
+		"too_close_rejected": true,
+		"two_player_returns": true
+	},
+	"engine": "4.7.2-stable (official)",
+	"metrics": {
+		"highest_ball_m": 3.14239907264709,
+		"player_returns": 2,
+		"sphere_travel_m": 0.38713550567627
+	}
+}

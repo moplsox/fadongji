@@ -1,10 +1,36 @@
-# 造物场 v0.3.1 验收记录
+# 造物场 v0.4.0 验收记录
 
 在 Linux 上使用 Godot 4.7.2 Compatibility。游戏入口测试运行主场景和实际物理模拟。随附的工作台、存档列表和飞行截图均在游戏的图形模式下渲染，工作台测试通过 Godot 文件选择器的选中文件信号和工作台按钮进入实际加载代码。macOS 尚待实机验证。
 
+## 海港、球赛、主角与剧场
+
+| 验收与实机画面 | 测试内容 |
+|---|---|
+| [海港全景](harbor_aerial.jpg) · [导览](harbor_guide.jpg) · [通行测试](park.json) | 从运行时地图选择器加载海港 GLB，验证出生、东门到商业街、货运通道、观景栈桥、道路、上看台、从公园走上舞台、球网、球门及掉落复位。 |
+| [西港](harbor_west.jpg) · [东岸](harbor_east.jpg) · [中央公园](harbor_park.jpg) · [栈桥](harbor_pier.jpg) · [露天剧场](harbor_stage.jpg) | 同一个 Godot 场景中的五组取景，使用项目的 Compatibility 光照和材质。 |
+| [参赛光点](park_beacon.jpg) · [步行入场](park_entry.json) | 从主菜单步行进足球光圈，左键开赛。退赛后穿过中线两侧入口走进排球光圈。两场中途都用 F6 实景拍摄再返回。读档后检查没有重复入口并按 E 再次进入排球场。 |
+| [两场比赛的入口联调](sports.json) · [球场音效](match_audio.log) | 测试主菜单与暂停页、身体及视角、开局、传接球、暂停阻止误操作、重赛、终场、退出保留原沙盒。录取混音总线输出，检查两种球、反弹、哨声、欢呼、环境声及暂停恢复。 |
+| [一对一排球](volleyball.jpg) · [场上判定](sport_volleyball.json) | 通过按键跑位、发球、接住 NPC 回击、轻吊、跳起扣球，验证触网未过、界外与换发，完成一局抢七。 |
+| [五人制足球](futsal.jpg) · [全场数据](futsal.json) | 场上 10 人。验证玩家射门、传球和要球、抢断、接球、门将救球、门柱与横梁反弹、边线球、门球、角球和重开。单独跑完 180 秒 AI 对抗，记录触球、射门和传球。 |
+| [第三人称](avatar_shoulder.jpg) · [环视](avatar_orbit.jpg) · [动作](avatar.json) · [相机](player_camera.json) | 从游戏入口切换 Gura 和 Pomni，行走、奔跑、起跳、蹲行、近战、双手持物与开火，保存和读回人物。另测镜头撞墙、回弹、蹲下通过低梁。 |
+| [骨骼匹配](rig_mapping.jpg) · [异常命名](rig_mapping.json) | 改名人形骨架，手动重新匹配和保存，复核主角、NPC 与剧场使用同一份匹配结果。 |
+| [对话](social_chat.jpg) · [临时排球练习](social_volleyball.jpg) · [结果](social.json) | 沙盒内近距离 J/K 分支对话、玩家接发球、NPC 互相搭话、打球及推动普通道具球。 |
+| [剧场编辑器](theater_editor.jpg) · [剧本](theater.json) · [舞台](theater_stage.jpg) · [实录与切镜检测](stage_recording.log) | 三部预设的全部 25 段演出，改演员、台词、时长、动作、机位，自定义 GLB、保存、重开，手动切镜和退出。 |
+| [取景验证](locations.json) · [试验场](locations-builtin.jpg) · [导入地图](locations-test_yard.jpg) · [海港](locations-harbor.jpg) · [排球赛](theater_court.jpg) · [足球赛](theater_pitch.jpg) | 实测 F6 调用、脚底与真实地面的关系、镜头切换和返回。被墙阻挡时拒绝穿墙布景，可改选内置舞台。|
+
+在有窗口的机器上可通过以下命令复查。第一次运行前先用编辑器打开工程完成导入。写入测试存档的脚本请使用独立的测试工程或用户目录。重新生成海港模型后，可用最后一行更新 M 键导览的底图。
+
+```sh
+godot --path . --resolution 640x360 --fixed-fps 24 --script tests/test_stage_recording.gd
+godot --path . --resolution 1152x720 --fixed-fps 120 --script tests/test_park_entry.gd -- --capture
+godot --path . --resolution 1280x800 --script tests/capture_park.gd -- --bake-guide
+```
+
+## 沙盒基础与历次回归
+
 | 记录 | 验证的交互 |
 |---|---|
-| [巡逻实录](walk_cycle.gif) · [步态测量](motion_pack.json) · [旧版动作升级](walk_upgrade.log) | 在试验场连续采样 Gura 和 Pomni 的完整步态周期，记录角色坐标系里的手腕摆幅、手腕与肩的距离、哪侧膝盖领先。同时检查默认巡逻、从文件选择器导入的快步和旧动作缓存升级。 |
+| [v0.3.1 巡逻实录](walk_cycle.gif) · [步态测量](motion_pack.json) · [旧版动作升级](walk_upgrade.log) | 在试验场连续采样 Gura 和 Pomni 的完整步态周期，记录角色坐标系里的手腕摆幅、手腕与肩的距离、哪侧膝盖领先。同时检查默认巡逻、从文件选择器导入的快步和旧动作缓存升级。 |
 | [第一人称射击](gun.json) · [渲染与音频采样](gun_fx_render.json) | 原枪模通过工作台装备。实测单击、按住连发、遮挡、NPC 扣血、空仓和装填。对照画面验证枪口闪光、世界曳迹和接触点，混音器实际输出射击与装填声音。 |
 | [地面汽车](kart.json) | 原卡丁车由工作台召唤；测试两种相机、加速、转弯、倒车、刹车、爬坡、阻墙、推动动态道具与上下车。 |
 | [工作台子类型](library_subtypes.json) · [保存驾驶位与弹量](driving_loadout.json) · [重启读回](driving_loadout_restart.json) | 走文件选择器导入两份原件，驾驶时屏蔽开火；移走导入源后，独立进程恢复车辆驾驶位和弹量，下车后可继续开火。 |

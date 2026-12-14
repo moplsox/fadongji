@@ -194,6 +194,8 @@ func read_save(path: String, asset_exists: Callable, unarmed_only: Callable = Ca
 			resources[npc.weapon_id] = "NPC 武器"
 	if not data.equipped_weapon.is_empty():
 		resources[data.equipped_weapon] = "玩家武器"
+	if not data.player.avatar_id.is_empty():
+		resources[data.player.avatar_id] = "主角"
 	var missing: Array[String] = []
 	for resource_id: String in resources:
 		if not asset_exists.call(resource_id):
@@ -257,6 +259,10 @@ func _validate(data: Dictionary) -> bool:
 	var player: Variant = data.get("player")
 	if not player is Dictionary or not _vector(player.get("position")):
 		return _fail("存档缺少有效的玩家位置。")
+	if not _optional_id(player.avatar_id) or not player.third_person is bool or not player.crouching is bool:
+		return _fail("存档中的主角模型或视角无效。")
+	if player.third_person and player.avatar_id.is_empty():
+		return _fail("第三人称存档缺少主角模型。")
 	if not _number(player.get("health")) or player.health < 0 or player.health > 100:
 		return _fail("玩家生命值须在 0 到 100 之间。")
 	if not _number(player.get("yaw")) or not _number(player.get("pitch")):
@@ -267,7 +273,7 @@ func _validate(data: Dictionary) -> bool:
 func _add_role_defaults(data: Dictionary) -> void:
 	data.merge({"vehicles": [], "cars": [], "npcs": [], "equipped_weapon": "", "weapon_kind": "melee", "gun_state": {}})
 	if data.get("player") is Dictionary:
-		data.player.merge({"health": 100})
+		data.player.merge({"health": 100, "avatar_id": "", "third_person": false, "crouching": false})
 
 func _optional_id(value: Variant) -> bool:
 	return value is String and (value.is_empty() or _id(value))

@@ -41,7 +41,7 @@ func get_entry(id: String) -> Dictionary:
 	return entries.get(id, {}).duplicate(true)
 
 
-func import_glb(path: String, kind: String, preferred_id: String = "") -> String:
+func import_glb(path: String, kind: String, preferred_id: String = "", require_skeleton := false) -> String:
 	last_error = ""
 	if kind != "map" and kind != "prop":
 		last_error = "请选择作为地图或作为道具导入。"
@@ -75,6 +75,11 @@ func import_glb(path: String, kind: String, preferred_id: String = "") -> String
 	var turns: Array = entries.get(id, {}).get("orientation_quarters", [0, 0, 0])
 	var scene := _parse_scene(path)
 	if scene == null:
+		return ""
+	var rigged := not scene.find_children("*","Skeleton3D",true,false).is_empty()
+	if require_skeleton and not rigged:
+		scene.free()
+		last_error = "角色模型需要人形骨骼，请从 Blender 连同蒙皮和骨架一起导出。"
 		return ""
 	var records := _mesh_records(scene)
 	if not _validate_geometry(records):
@@ -139,7 +144,7 @@ func import_glb(path: String, kind: String, preferred_id: String = "") -> String
 		"path": destination, "sha256": checksum, "bytes": data.size(),
 		"size": [bounds.size.x, bounds.size.y, bounds.size.z],
 		"origin_center": [bounds.get_center().x, bounds.get_center().y, bounds.get_center().z],
-		"author_id": author_id, "suggested_collision": suggested_collision, "orientation_quarters": turns,
+		"rigged": rigged, "author_id": author_id, "suggested_collision": suggested_collision, "orientation_quarters": turns,
 		"imported_at": Time.get_datetime_string_from_system(true),
 	}
 	if not _write_index():

@@ -195,6 +195,8 @@ func _fire() -> void:
 	_spread = minf(1.0, _spread + 0.36)
 	_pose()
 	var muzzle_world := cam.to_global(hand.transform * muzzle.position)
+	if game.player.third_person and is_instance_valid(game.avatar.held):
+		muzzle_world = game.avatar.muzzle_position()
 	effects.fire(muzzle_world, end, normal, not hit.is_empty(), actor_hit)
 
 func _pose() -> void:

@@ -1,0 +1,164 @@
+{
+	"checks": {
+		"both gates and market": true,
+		"commercial street": true,
+		"east-west boulevard": true,
+		"fall recovery": true,
+		"goal backstop": true,
+		"net": true,
+		"park and amphitheatre steps": true,
+		"pier guard rail": true,
+		"quay": true,
+		"spawn": true,
+		"stadium stairs": true,
+		"street": true,
+		"west connecting road": true,
+		"working quay": true
+	},
+	"routes": {
+		"arterial": {
+			"from": [
+				-114.0,
+				30.0
+			],
+			"on_floor": true,
+			"to": [
+				120.996994018555,
+				-0.00355247780680656,
+				30.0012798309326
+			]
+		},
+		"boulevard": {
+			"from": [
+				-26.0,
+				1.0
+			],
+			"on_floor": true,
+			"to": [
+				-26.0,
+				-0.00174533948302269,
+				148.998428344727
+			]
+		},
+		"freight lane": {
+			"from": [
+				-26.0,
+				0.0
+			],
+			"on_floor": true,
+			"to": [
+				-117.998321533203,
+				-0.00158211274538189,
+				-0.000664931838400662
+			]
+		},
+		"gardens to stage": {
+			"from": [
+				6.0,
+				23.0
+			],
+			"on_floor": true,
+			"to": [
+				6.00067377090454,
+				0.678196251392365,
+				120.697662353516
+			]
+		},
+		"goal": {
+			"from": [
+				0.0,
+				-14.0
+			],
+			"on_floor": true,
+			"to": [
+				0.0,
+				-0.00529878586530685,
+				-18.6053657531738
+			]
+		},
+		"north exit": {
+			"from": [
+				15.1,
+				0.0
+			],
+			"on_floor": true,
+			"to": [
+				15.1000003814697,
+				-0.0248437449336052,
+				-23.5334091186523
+			]
+		},
+		"pier": {
+			"from": [
+				6.0,
+				-23.3
+			],
+			"on_floor": true,
+			"to": [
+				6.0,
+				-0.00137986242771149,
+				-57.5898399353027
+			]
+		},
+		"restaurant alley": {
+			"from": [
+				88.0,
+				135.0
+			],
+			"on_floor": true,
+			"to": [
+				88.0000076293945,
+				-0.0017309938557446,
+				-16.0170707702637
+			]
+		},
+		"seating": {
+			"from": [
+				-10.0,
+				0.0
+			],
+			"on_floor": true,
+			"to": [
+				-20.7206401824951,
+				2.87857675552368,
+				0.00000196146629605209
+			]
+		},
+		"south exit": {
+			"from": [
+				15.1,
+				0.0
+			],
+			"on_floor": true,
+			"to": [
+				15.1000003814697,
+				-0.0248437449336052,
+				25.0000953674316
+			]
+		},
+		"sports entrances to market": {
+			"from": [
+				0.0,
+				1.1
+			],
+			"on_floor": true,
+			"to": [
+				87.9993667602539,
+				-0.0248437449336052,
+				1.10000002384186
+			]
+		},
+		"volleyball": {
+			"from": [
+				24.0,
+				4.0
+			],
+			"on_floor": true,
+			"to": [
+				24.0,
+				-0.0248437449336052,
+				0.335555702447891
+			]
+		}
+	}
+}

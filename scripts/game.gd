@@ -10,6 +10,7 @@ const FlightSystem = preload("res://scripts/flight_system.gd")
 const KartSystem = preload("res://scripts/kart_system.gd")
 const MeleeSystem = preload("res://scripts/melee_system.gd")
 const NpcSystem = preload("res://scripts/npc_system.gd")
+const Harbor = preload("res://scripts/harbor_field.gd")
 const ROLE_CONFIG := "user://asset_roles.cfg"
 const Builtin = preload("res://scripts/builtin.gd")
 
@@ -20,6 +21,12 @@ var flight = FlightSystem.new()
 var karts = KartSystem.new()
 var melee = MeleeSystem.new()
 var npcs = NpcSystem.new()
+var theater = preload("res://scripts/theater.gd").new()
+var avatar: Node3D
+var sports: CanvasLayer
+var gates: Node3D
+var _punch_cooldown := 0.0
+var _character_ids := {}
 var model_roles := ConfigFile.new()
 var ui: CanvasLayer
 var player: CharacterBody3D
@@ -68,9 +75,10 @@ func _ready() -> void:
 	add_child(ui)
 	ui.setup()
 	ui.action.connect(_on_action)
-	for system in [flight, karts, melee, npcs]:
+	for system in [flight, karts, melee, npcs, theater]:
 		add_child(system)
 		system.setup(self)
+	avatar = _new_avatar()
 	player.damaged.connect(_on_player_damaged)
 	start_builtin()
 	playing = false
@@ -106,6 +114,59 @@ func _environment() -> void:
 	beam = MeshInstance3D.new()
 	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(beam)
+
+func bundled_character(filename: String) -> String:
+	if filename not in ["gawr_gura.glb", "pomni-no-labels.glb"]:
+		assets.last_error = "未找到随附角色 " + filename
+		return ""
+	var id: String = _character_ids.get(filename, "")
+	if not id.is_empty() and assets.has_asset(id): return id
+	var path := "res://samples/models/" + filename
+	var hash_value := FileAccess.get_sha256(path)
+	id = "glb_prop_" + hash_value.left(24)
+	if not assets.has_asset(id): id = assets.import_glb(path, "prop")
+	if not id.is_empty():
+		_character_ids[filename] = id
+		if not model_roles.has_section_key("roles", id):
+			model_roles.set_value("roles", id, "npc")
+			model_roles.save(ROLE_CONFIG)
+	return id
+
+func _new_avatar() -> Node3D:
+	var body = preload("res://scripts/player_avatar.gd").new()
+	body.hide()
+	player.add_child(body)
+	body.setup(self)
+	return body
+
+func _choose_avatar(id: String) -> bool:
+	if id.is_empty() or not avatar.set_model(id):
+		ui.toast(assets.last_error if id.is_empty() else avatar.last_error, true)
+		return false
+	_leave_vehicle()
+	_set_view(true)
+	ui.show_game()
+	ui.toast("主角已切换为 %s  ·  V 切换视角" % assets.get_entry(id).name)
+	return true
+
+func _set_view(enabled: bool) -> void:
+	player.set_third_person(enabled)
+	avatar.visible = enabled and not is_riding() and not player.camera_obstructed()
+	melee.refresh_views()
+
+func _toggle_view() -> void:
+	if not player.third_person and avatar.asset_id.is_empty():
+		_choose_avatar(bundled_character("gawr_gura.glb"))
+		return
+	_set_view(not player.third_person)
+	ui.toast("第三人称  ·  Q → 主角 可更换模型" if player.third_person else "第一人称")
+
+func _open_avatar(preferred := "") -> void:
+	if preferred.is_empty(): preferred = avatar.asset_id
+	for sample in ["gawr_gura.glb", "pomni-no-labels.glb"]:
+		var id := bundled_character(sample)
+		if preferred.is_empty(): preferred = id
+	ui.show_library(library_entries(), "avatar", preferred)
 
 func library_entries() -> Array:
 	var entries: Array = []
@@ -153,8 +214,8 @@ func start_builtin() -> void:
 	playing = true
 
 func import_asset(path: String, kind: String) -> String:
-	var role_import := kind in ["vehicle", "car", "weapon", "gun", "npc"]
-	var id: String = assets.import_glb(path, "prop" if role_import else kind)
+	var role_import := kind in ["vehicle", "car", "weapon", "gun", "npc", "avatar"]
+	var id: String = assets.import_glb(path, "prop" if role_import else kind, "", kind == "avatar")
 	if id.is_empty():
 		ui.toast(assets.last_error,true)
 		return ""
@@ -171,12 +232,16 @@ func import_asset(path: String, kind: String) -> String:
 		selected_asset = id
 		ui.collision_mode = assets.get_entry(id).get("suggested_collision","convex")
 		if role_import:
-			model_roles.set_value("roles", id, kind)
+			model_roles.set_value("roles", id, "npc" if kind == "avatar" else kind)
 			model_roles.save(ROLE_CONFIG)
+		if ui._mode == "theater":
+			ui.show_theater(_current_stage())
+			ui.toast("已加入演员库 · 请为角色选择新模型")
+			return id
 		if not playing:
 			start_builtin()
 		ui.show_library(library_entries(), kind, id)
-		ui.toast("道具已加入资源库 · 原文件可移走")
+		ui.toast("模型已加入本机资源库")
 	return id
 
 func is_riding() -> bool:
@@ -209,6 +274,12 @@ func _replace_map(candidate: Node3D, id: String, preserve_weapon := false, enter
 	map_root = candidate
 	add_child(map_root)
 	current_map_id = id
+	gates = null
+	if id == Harbor.ID:
+		Harbor.dress(self, map_root)
+		gates = preload("res://scripts/harbor_gates.gd").new()
+		map_root.add_child(gates)
+		gates.setup(self)
 	_set_map_spawn(candidate.get_instance_id(), enter_at_spawn)
 
 func _set_map_spawn(map_instance_id: int, enter_at_spawn: bool) -> void:
@@ -252,7 +323,7 @@ func _standing_clear(at: Vector3) -> bool:
 	query.collision_mask = 1
 	return get_world_3d().direct_space_state.intersect_shape(query,1).is_empty()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not is_instance_valid(ui): return
 	var open: bool = ui.is_open() or not playing
 	if open != menu_was_open:
@@ -262,6 +333,12 @@ func _process(_delta: float) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if open else Input.MOUSE_MODE_CAPTURED
 		menu_was_open = open
 	player.active = not open and not is_riding()
+	avatar.visible = player.third_person and not is_riding() and not player.camera_obstructed()
+	if player.orbiting and (not player.active or not Input.is_physical_key_pressed(KEY_ALT)):
+		player.set_orbit(false)
+	if player.active:
+		_punch_cooldown = maxf(0.0, _punch_cooldown - delta)
+		if player.third_person: avatar.update_pose(delta, player.crouching)
 	if open:
 		beam.visible = false
 		return
@@ -269,6 +346,10 @@ func _process(_delta: float) -> void:
 		_update_placement()
 	_update_hud()
 	_draw_beam()
+
+func _gate_press(event: InputEvent) -> bool:
+	if event is InputEventKey: return event.physical_keycode == KEY_E and event.pressed and not event.echo
+	return event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -279,7 +360,16 @@ func _unhandled_input(event: InputEvent) -> void:
 				else: ui.show_pause()
 			get_viewport().set_input_as_handled()
 			return
-		if event.physical_keycode == KEY_Q and playing:
+		if event.physical_keycode == KEY_M and playing and gates and ui._mode in ["game","park_guide"]:
+			if ui.is_open(): ui.show_game()
+			else: preload("res://scripts/park_guide.gd").open(self)
+			get_viewport().set_input_as_handled()
+			return
+		if event.physical_keycode == KEY_F6 and playing and not ui.is_open():
+			ui.show_theater(_current_stage())
+			get_viewport().set_input_as_handled()
+			return
+		if event.physical_keycode == KEY_Q and playing and ui._mode not in ["theater", "rig_mapping", "sports"]:
 			if ui.is_open(): ui.show_game()
 			else: ui.show_library(library_entries())
 			get_viewport().set_input_as_handled()
@@ -290,6 +380,25 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if karts.mounted():
 		karts.handle_input(event)
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_V:
+		_toggle_view()
+		return
+	if event is InputEventKey and event.physical_keycode == KEY_ALT and player.third_person and not placing and not is_instance_valid(grabbed):
+		if not event.echo:
+			player.set_orbit(event.pressed)
+			if event.pressed: melee.suspend_views()
+		return
+	if player.orbiting:
+		if event is InputEventMouseMotion: player.look(event.relative)
+		return
+	if gates and _gate_press(event):
+		var sport: String = gates.nearby()
+		if not sport.is_empty():
+			get_viewport().set_input_as_handled()
+			_on_action("play_sport", {"kind":sport,"actor":avatar.asset_id})
+			return
+	if not placing and not is_instance_valid(grabbed) and npcs.handle_social_input(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
 		if karts.try_board():
@@ -306,6 +415,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			player.look(event.relative)
 	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed and player.third_person and not melee.equipped() and not placing and not is_instance_valid(grabbed):
+			_punch()
+			return
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:
 				if placing: _place()
@@ -342,9 +454,21 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_2: _set_tool("weld")
 			KEY_3: _set_tool("hinge")
 
+func _punch() -> void:
+	if _punch_cooldown > 0.0: return
+	_punch_cooldown = 0.56
+	avatar.trigger_punch()
+	var actor := avatar
+	await get_tree().create_timer(0.19).timeout
+	if not is_instance_valid(actor) or actor != avatar or not player.active or ui.is_open() or melee.equipped() or is_riding(): return
+	var start: Vector3 = player.global_position + Vector3.UP * (0.83 if player.crouching else 1.25)
+	var query := PhysicsRayQueryParameters3D.create(start, start - player.camera.global_basis.z * 1.4, 11)
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit and hit.collider.is_in_group("sandbox_npc"): hit.collider.take_hit(8, player)
+
 func _aim(distance := 12.0, mask := 3) -> Dictionary:
 	var camera: Camera3D = player.camera
-	var query := PhysicsRayQueryParameters3D.create(camera.global_position,camera.global_position-camera.global_basis.z*distance,mask)
+	var query := PhysicsRayQueryParameters3D.create(camera.global_position,camera.global_position-camera.global_basis.z*(distance + player.camera_back_distance()),mask)
 	query.exclude = [player.get_rid()]
 	if is_instance_valid(preview): query.exclude.append(preview.get_rid())
 	return get_world_3d().direct_space_state.intersect_ray(query)
@@ -352,7 +476,7 @@ func _aim(distance := 12.0, mask := 3) -> Dictionary:
 func grab_body(body: RigidBody3D, world_hit: Vector3) -> void:
 	release_grab()
 	grabbed = body
-	grab_distance = clampf(player.camera.global_position.distance_to(world_hit),1.3,9)
+	grab_distance = clampf(player.camera.global_position.distance_to(world_hit) - player.camera_back_distance(),1.3,9)
 	grab_local = body.to_local(world_hit)
 	grab_basis = body.global_basis.orthonormalized()
 	grab_bounds = assets.get_bounds(body)
@@ -381,7 +505,7 @@ func _physics_process(_delta: float) -> void:
 		release_grab()
 		return
 	var camera: Camera3D = player.camera
-	var target := camera.global_position-camera.global_basis.z*grab_distance
+	var target: Vector3 = camera.global_position-camera.global_basis.z*(grab_distance + player.camera_back_distance())
 	# Shorten the anchor at static occluders; continuous collision and capped PD force
 	# let the solver handle the body volume and neighbouring dynamic props.
 	var wall := PhysicsRayQueryParameters3D.create(camera.global_position,target,1)
@@ -420,7 +544,10 @@ func _draw_beam() -> void:
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.albedo_color = Color("6ce6d1")
 	mesh.surface_begin(Mesh.PRIMITIVE_LINES,material)
-	mesh.surface_add_vertex(player.camera.to_global(Vector3(0.36,-0.3,-0.95)))
+	var origin: Vector3 = player.camera.to_global(Vector3(0.36,-0.3,-0.95))
+	if player.third_person:
+		origin = player.to_global(Vector3(0.25, 0.85 if player.crouching else 1.2, -0.36))
+	mesh.surface_add_vertex(origin)
 	mesh.surface_add_vertex(grabbed.to_global(grab_local))
 	mesh.surface_end()
 	beam.mesh = mesh
@@ -525,7 +652,7 @@ func _update_placement() -> void:
 	preview_valid = not hit.is_empty()
 	var basis := Basis(Vector3.UP,preview_yaw)
 	var bounds: AABB = preview.get_meta("placement_bounds")
-	var point: Vector3 = hit.position if hit else player.camera.global_position-player.camera.global_basis.z*4
+	var point: Vector3 = hit.position if hit else player.camera.global_position-player.camera.global_basis.z*(4 + player.camera_back_distance())
 	var normal: Vector3 = hit.normal if hit else Vector3.UP
 	var min_dot := INF
 	for i in range(8):
@@ -602,6 +729,18 @@ func _update_hud() -> void:
 	if karts.mounted():
 		ui.set_hud("汽车 / CAR", karts.hud_text(), status)
 		return
+	if player.orbiting:
+		ui.set_hud("环视", "松开 Alt / Option 回到肩后视角", status)
+		return
+	if gates:
+		var sport: String = gates.nearby()
+		if not sport.is_empty():
+			ui.set_hud("球场入口", "单击左键或按 E   ·   参加" + gates.TITLES[sport], status)
+			return
+	var social_hint: String = npcs.social_hint()
+	if not social_hint.is_empty() and not placing and not is_instance_valid(grabbed):
+		ui.set_hud("互动 / SOCIAL", social_hint, status)
+		return
 	var boarding_hint := "E 上车" if karts.nearby() else ""
 	if melee.equipped():
 		var hint: String = melee.hud_text()
@@ -613,7 +752,7 @@ func _update_hud() -> void:
 		else:
 			ui.set_hud("武器 / MELEE", hint, status)
 		return
-	var hint := "Q 打开道具库 · 瞄准道具开始建造"
+	var hint := ""
 	var hit := _aim()
 	if placing:
 		hint = "左键放置 · 滚轮旋转 · Esc 结束" if preview_valid else "无法放置 · 避免重叠并瞄准支撑表面"
@@ -623,7 +762,11 @@ func _update_hud() -> void:
 	elif hit and hit.collider is RigidBody3D:
 		hint = "按住左键抓取 · F 冻结/解冻 · C 复制 · Delete 删除"
 	var title: String = {"grab":"抓取器 / GRAB","weld":"焊接 / WELD","hinge":"铰链 / HINGE"}.get(tool,"抓取器")
-	ui.set_hud(title, boarding_hint if not boarding_hint.is_empty() and not placing else hint, status)
+	ui.set_hud(title, boarding_hint if not boarding_hint.is_empty() and not placing else hint, status, "", player.third_person)
+
+func _current_stage() -> Node:
+	if is_instance_valid(sports) and sports.directing: return sports.world.theater
+	return theater
 
 func _on_action(action: String,payload: Dictionary) -> void:
 	match action:
@@ -631,7 +774,42 @@ func _on_action(action: String,payload: Dictionary) -> void:
 			start_builtin()
 			ui.show_game()
 		"resume":
-			if playing: ui.show_game()
+			if is_instance_valid(sports) and sports.directing: sports.close_editor()
+			elif playing: ui.show_game()
+			else: ui.show_main()
+		"open_avatar": _open_avatar(payload.get("id", ""))
+		"rig_mapping":
+			if payload.id.is_empty(): return
+			ui._clear_page("rig_mapping")
+			var editor = load("res://scripts/rig_mapping_ui.gd").new()
+			ui._page.add_child(editor)
+			editor.setup(ui, self, payload.id)
+		"choose_avatar": _choose_avatar(payload.id)
+		"explore_park":
+			if current_map_id == Harbor.ID and playing:
+				ui.show_game()
+			else:
+				var id := import_asset("res://assets/maps/harbor_sports.glb","map")
+				if not id.is_empty():
+					ui.toast("走进球场光圈，单击左键参赛    ·    M 海港导览    ·    F6 小剧场")
+		"sports": ui.show_sports(self)
+		"play_sport":
+			if is_instance_valid(sports) or payload.kind not in ["futsal","volleyball"]: return
+			var id: String = payload.actor
+			if id == "sample:gura": id = ""
+			if id == "sample:pomni":
+				id = bundled_character("pomni-no-labels.glb")
+				if id.is_empty():
+					ui.toast(assets.last_error,true)
+					return
+			sports = preload("res://scripts/sports.gd").new()
+			add_child(sports)
+			sports.start(self,payload.kind,id)
+		"theater": ui.show_theater(_current_stage())
+		"theater_play":
+			if _current_stage().play(payload.script, payload.get("record", false)):
+				melee.suspend_views()
+			else: ui.toast(_current_stage().last_error, true)
 		"library": ui.show_library(library_entries())
 		"import_map": ui.show_import("map")
 		"import_prop": ui.show_import("prop")
@@ -672,7 +850,7 @@ func _on_action(action: String,payload: Dictionary) -> void:
 		"spawn_npc":
 			if npcs.spawn_npc(payload.id,payload.get("weapon_id","")):
 				ui.show_game()
-				ui.toast("NPC 已加入场景")
+				ui.toast("NPC 已加入  ·  靠近后 E 交谈，B 邀请打排球")
 			else: ui.toast(npcs.last_error,true)
 		"import_motion_file":
 			var ok: bool = npcs.import_motion(payload.path, payload.id, payload.slot)
@@ -771,7 +949,8 @@ func serialize_world() -> Dictionary:
 		"version": 2, "map_id": current_map_id, "props": props, "connections": links,
 		"vehicles": flight.snapshot(), "cars": karts.snapshot(), "npcs": npcs.snapshot(),
 		"equipped_weapon": melee.asset_id, "weapon_kind": melee.kind, "gun_state": melee.gun_state(),
-		"player": {"health":player.health,"position":_vec(player.global_position),"yaw":player.rotation.y,"pitch":player.pitch}
+		"player": {"health":player.health,"position":_vec(player.global_position),"yaw":player.rotation.y,"pitch":player.pitch,
+			"avatar_id":avatar.asset_id,"third_person":player.third_person,"crouching":player.crouching}
 	}
 
 func save_world(slot: String) -> bool:
@@ -830,13 +1009,18 @@ func load_world(path: String) -> bool:
 	var pilot := _detach_saved_rider(air_records)
 	var driver := _detach_saved_rider(car_records)
 	var ok: bool = next_npcs.restore(data.npcs) and next_flight.restore(air_records) and next_karts.restore(car_records)
+	var next_avatar := _new_avatar()
 	var weapon_id: String = data.equipped_weapon
 	var role_error: String = next_npcs.last_error + next_flight.last_error + next_karts.last_error
+	if ok and not data.player.avatar_id.is_empty():
+		ok = next_avatar.set_model(data.player.avatar_id)
+		if not ok: role_error = "主角 " + data.player.avatar_id + " · " + next_avatar.last_error
 	if ok and not weapon_id.is_empty():
 		ok = melee.equip(weapon_id, data.weapon_kind)
 		if ok and data.weapon_kind == "gun": ok = melee.restore_gun_state(data.gun_state)
 		role_error = melee.last_error
 	if not ok:
+		next_avatar.free()
 		next_npcs.free()
 		next_flight.free()
 		next_karts.free()
@@ -849,6 +1033,8 @@ func load_world(path: String) -> bool:
 	npcs.free()
 	flight.free()
 	karts.free()
+	avatar.free()
+	avatar = next_avatar
 	npcs = next_npcs
 	flight = next_flight
 	karts = next_karts
@@ -867,6 +1053,8 @@ func load_world(path: String) -> bool:
 	ui.show_game()
 	player.health = int(data.player.get("health", 100))
 	if not is_riding(): _restore_saved_player(data.player)
+	player.set_crouching(data.player.crouching)
+	_set_view(data.player.third_person)
 	ui.toast("存档已恢复 · 地图、道具及连接已重建")
 	return true
 

@@ -9,6 +9,7 @@ class HitMarker extends Control:
 			draw_line(direction*5, direction*10, Color(0.11,0.075,0.06,0.8), 3.5, true)
 			draw_line(direction*5, direction*10, Color(1.0,0.87,0.55), 1.8, true)
 
+var _game: Node
 var _hand: Node3D
 var _world_fx := Node3D.new()
 var _flash: Node3D
@@ -27,7 +28,8 @@ var _actor_mat: StandardMaterial3D
 var _flash_mat: StandardMaterial3D
 var _random := RandomNumberGenerator.new()
 
-func setup(_game: Node, hand: Node3D) -> void:
+func setup(host: Node, hand: Node3D) -> void:
+	_game = host
 	_hand = hand
 	_world_fx.name = "TransientShotEffects"
 	add_child(_world_fx)
@@ -90,7 +92,7 @@ func fire(muzzle_world: Vector3, endpoint: Vector3, normal: Vector3, did_hit: bo
 	voice.stream = _sound_bank.shot
 	voice.pitch_scale = _random.randf_range(0.95,1.04)
 	voice.play()
-	_muzzle_flash()
+	_muzzle_flash(muzzle_world)
 	_trace(muzzle_world, endpoint)
 	if did_hit:
 		_impact(endpoint, normal, hit_actor)
@@ -112,14 +114,18 @@ func _mesh(parent: Node3D, shape: Mesh, mat: Material) -> MeshInstance3D:
 	parent.add_child(instance)
 	return instance
 
-func _muzzle_flash() -> void:
+func _muzzle_flash(muzzle_world: Vector3) -> void:
 	if not is_instance_valid(_hand): return
 	var muzzle := _hand.get_node_or_null("GunMuzzle") as Node3D
 	if not muzzle: return
 	if is_instance_valid(_flash): _flash.free()
 	_flash = Node3D.new()
 	_flash.name = "MuzzleFlare"
-	muzzle.add_child(_flash)
+	if _game.player.third_person:
+		_world_fx.add_child(_flash)
+		_flash.global_position = muzzle_world
+	else:
+		muzzle.add_child(_flash)
 	_mesh(_flash, _flash_quad, _flash_mat)
 	var light := OmniLight3D.new()
 	light.light_color = Color("#ffbb75")

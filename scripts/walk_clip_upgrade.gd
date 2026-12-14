@@ -3,22 +3,22 @@ extends RefCounted
 
 const LEGACY := "res://assets/compatibility/walk_brisk_v030.glb"
 const LEGACY_SHA256 := "0f21acd09b8f893c04345fcb644a0ccb2b927a0ea87e94a07b982d7aa2552cb3"
+const V031_SHA256 := "b5f7cd28458eed92e9ee0d2125edae2166aa1cd2005ff58a03f2c6758d2ac462"
 const CURRENT := "res://samples/motions/walk_brisk.glb"
 
 static func upgrade(rig: Node3D, cached: Animation, path: String) -> Animation:
-	if not cached or cached.has_meta("source_glb_sha256"):
+	if not cached or not is_equal_approx(cached.length, 0.8) or cached.loop_mode != Animation.LOOP_LINEAR:
 		return cached
-	if not is_equal_approx(cached.length, 0.8) or cached.loop_mode != Animation.LOOP_LINEAR:
-		return cached
-	if cached.get_track_count() > 7 or cached.get_track_count() == 0:
-		return cached
-	# A local project can contain edited sample files. Only use the two
-	# shipped files as a reference for upgrading an unlabelled cache.
-	if FileAccess.get_sha256(LEGACY) != LEGACY_SHA256 or FileAccess.get_sha256(CURRENT) != rig.BRISK_SHA256:
-		return cached
-	var old := _read_motion(rig, LEGACY)
-	if not old or not _same_motion(cached, old):
-		return cached
+	# v0.3.1 marked each imported animation with its source digest. Earlier
+	# versions require an exact track comparison against the original walk.
+	if cached.has_meta("source_glb_sha256"):
+		if cached.get_meta("source_glb_sha256") != V031_SHA256: return cached
+	else:
+		if cached.get_track_count() > 7 or cached.get_track_count() == 0: return cached
+		if FileAccess.get_sha256(LEGACY) != LEGACY_SHA256: return cached
+		var old := _read_motion(rig, LEGACY)
+		if not old or not _same_motion(cached, old): return cached
+	if FileAccess.get_sha256(CURRENT) != rig.BRISK_SHA256: return cached
 	var updated := _read_motion(rig, CURRENT)
 	if not updated:
 		return cached

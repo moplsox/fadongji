@@ -66,7 +66,7 @@ func check_patrol(game: Node, actor: CharacterBody3D, label: String) -> void:
 		right_step = right_step or (knee_lead < -0.09 and hand_lead > 0.13)
 	var travel := actor.position.distance_to(start)
 	var passed := walking_frames == frames and travel > 0.65 and left_step and right_step
-	passed = passed and max_l-min_l > 0.22 and max_r-min_r > 0.22 and min_drop > 0.22 and max_spread < 0.19
+	passed = passed and max_l-min_l > 0.22 and max_r-min_r > 0.22 and min_drop > 0.22 and max_spread > 0.095 and max_spread < 0.21
 	check_result(label, passed, {"walk_frames": walking_frames, "travel_m": travel,
 		"left_wrist_range_m": max_l-min_l, "right_wrist_range_m": max_r-min_r,
 		"minimum_wrist_below_shoulder_m": min_drop, "maximum_wrist_sideways_from_shoulder_m": max_spread,

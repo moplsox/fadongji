@@ -1,0 +1,48 @@
+{
+	"checks": {
+		"above_bar_goal_clearance": true,
+		"after_whistle_ball_stops": true,
+		"all_npcs_move": true,
+		"ball_follows_running_player": true,
+		"both_teams_pass_and_shoot": true,
+		"close_challenge": true,
+		"conceding_team_kicks_off": true,
+		"corner_for_blue": true,
+		"crossbar_rebound": true,
+		"far_challenge_rejected": true,
+		"five_a_side_kickoff": true,
+		"human_goal": true,
+		"keeper_distribution": true,
+		"keeper_save": true,
+		"no_stalled_play": true,
+		"opponent_kick_in": true,
+		"orange_goal": true,
+		"pause_cancels_shot": true,
+		"release_kicks_ball": true,
+		"replay_resets_result": true,
+		"request_return_pass": true,
+		"restart_passes": true,
+		"right_click_pass": true,
+		"shot_charges": true,
+		"teammate_controls_pass": true,
+		"three_minute_final_whistle": true,
+		"upright_rebound": true
+	},
+	"failures": 0,
+	"idle_player_full_match": {
+		"longest_unchanged_touch_s": 4.89999999999999,
+		"passes": [
+			20,
+			10
+		],
+		"players_touching_ball": 9,
+		"score": [
+			0,
+			5
+		],
+		"shots": [
+			3,
+			22
+		]
+	}
+}

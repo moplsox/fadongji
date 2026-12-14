@@ -1,0 +1,15 @@
+STAGE_RECORDING open_editor true
+STAGE_RECORDING record_from_first_cue true
+STAGE_RECORDING captions_without_controls true
+STAGE_RECORDING live_camera_cut true
+STAGE_RECORDING both_actor_views_recorded true
+STAGE_RECORDING exit_finalizes_recording true
+VIDEO_SIZE (576, 360) FRAMES 60
+STAGE_RECORDING mov_atoms_and_jpeg_samples true
+[STREAM]
+codec_name=mjpeg
+width=576
+height=360
+duration=2.537542
+nb_frames=60
+[/STREAM]

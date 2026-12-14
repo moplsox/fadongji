@@ -69,8 +69,8 @@ def brisk_walk(bones):
                 bind_lean = math.degrees(math.atan2(x, -y))
                 return multiply(quaternion((angle, 0, 0)),
                                 quaternion((0, 0, lean * outward - bind_lean)))
-            upper = link_rotation("Forearm", 11, pitch)
-            lower = link_rotation("Hand", 5, pitch - flex)
+            upper = link_rotation("Forearm", 21, pitch)
+            lower = link_rotation("Hand", 11, pitch - flex)
             upper_inverse = (-upper[0], -upper[1], -upper[2], upper[3])
             add("Arm." + side, upper)
             add("Forearm." + side, multiply(upper_inverse, lower))
