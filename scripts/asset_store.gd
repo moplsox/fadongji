@@ -4,6 +4,7 @@ extends RefCounted
 ## A map with COLLIDER_ meshes uses ONLY those meshes for static collision.
 
 const ModelFit = preload("res://scripts/model_fit.gd")
+const AutoRig = preload("res://scripts/auto_rig.gd")
 const ROOT := "user://assets"
 const INDEX := ROOT + "/index.json"
 const MAX_BYTES := 256 * 1024 * 1024
@@ -13,6 +14,7 @@ const MAX_EXTENT := 10000.0
 var entries: Dictionary = {}
 # Rest-pose geometry is immutable per source revision and shared by all instances.
 var _fits: Dictionary = {}
+var _skins: Dictionary = {}
 const MAX_CACHED_FITS := 12
 var last_error := ""
 
@@ -77,10 +79,6 @@ func import_glb(path: String, kind: String, preferred_id: String = "", require_s
 	if scene == null:
 		return ""
 	var rigged := not scene.find_children("*","Skeleton3D",true,false).is_empty()
-	if require_skeleton and not rigged:
-		scene.free()
-		last_error = "角色模型需要人形骨骼，请从 Blender 连同蒙皮和骨架一起导出。"
-		return ""
 	var records := _mesh_records(scene)
 	if not _validate_geometry(records):
 		scene.free()
@@ -94,6 +92,10 @@ func import_glb(path: String, kind: String, preferred_id: String = "", require_s
 		var fit := _get_fit(scene, records, checksum)
 		var points: PackedVector3Array = ModelFit.adjusted_pose(fit, turns) * fit.points
 		scene.set_meta("preview_bounds", ModelFit.bounds_of(points))
+		if require_skeleton and not rigged and not AutoRig.plausible(scene.get_meta("preview_bounds"),points):
+			scene.free()
+			last_error = AutoRig.ERROR
+			return ""
 		var collision_bounds := _bounds_of_points(points)
 		# A flat mesh has a real, deliberately thickened box alternative. Do not
 		# register an asset whose only available collision interpretation is invalid.
@@ -179,6 +181,35 @@ func make_visual(id: String) -> Node3D:
 		root.set_meta("collision_points", fitted)
 		root.set_meta("is_rig", fit.rig)
 	return root
+
+func rig_signature(id: String) -> String:
+	var turns: Array = entries[id].get("orientation_quarters",[0,0,0])
+	return str(entries[id].get("sha256",id)) + str(Vector3i(turns[0],turns[1],turns[2]))
+
+func make_character(id: String, allow_static := false) -> Node3D:
+	var model := make_visual(id)
+	if not model or model.get_meta("is_rig",false): return model
+	if not model.has_meta("collision_points"):
+		model.free()
+		last_error = "请导入人形模型。"
+		return null
+	if not AutoRig.plausible(get_bounds(model),model.get_meta("collision_points")):
+		if allow_static: return model
+		model.free()
+		last_error = AutoRig.ERROR
+		return null
+	var signature := rig_signature(id)
+	var joints := AutoRig.read(id,signature,model)
+	var key := signature + str(joints)
+	if not _skins.has(key):
+		if _skins.size() >= 4: _skins.erase(_skins.keys()[0])
+		_skins[key] = {}
+	var problem := AutoRig.bind(model,joints,_skins[key])
+	if problem != "" and not allow_static:
+		model.free()
+		last_error = problem
+		return null
+	return model
 
 func _get_fit(root: Node3D, records: Array[Dictionary], checksum: String) -> Dictionary:
 	if not _fits.has(checksum):

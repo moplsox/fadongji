@@ -20,7 +20,7 @@ func setup(host: Node) -> void:
 
 func set_model(id: String) -> bool:
 	last_error = ""
-	var model: Node3D = game.assets.make_visual(id)
+	var model: Node3D = game.assets.make_character(id)
 	if not model:
 		last_error = game.assets.last_error
 		return false
@@ -195,3 +195,24 @@ func update_pose(delta: float, crouching: bool) -> void:
 	elif _punch_remaining > 0:
 		upper_action = "punch"
 		_overlay(upper_action,1.0 - _punch_remaining / Rig.LENGTHS.punch)
+
+# Advance an imported model without using the sandbox player's weapon overlay.
+# The wrapper faces -Z, with the soles at local zero. Can be used by bots too.
+func pose_combat(delta: float, speed: float, crouched: bool, airborne: bool, firing: bool) -> void:
+	if not rig: return
+	var state := "idle"
+	if airborne: state = "jump"
+	elif crouched: state = "crouch_walk" if speed > 0.15 else "crouch"
+	elif speed > 3.7: state = "run"
+	elif speed > 0.15: state = "walk"
+	_crouch_weight = move_toward(_crouch_weight,float(crouched),delta*8.5)
+	rig.position.y = -Poses.crouch_drop(rig) * _crouch_weight
+	rig.play_state(state)
+	var pace := 1.0
+	if state in ["walk","run","crouch_walk"]:
+		pace = clampf(speed / (5.3 if state == "run" else 1.8),0.65,1.9)
+	rig.player.advance(delta*pace)
+	if firing: _punch_remaining = Rig.LENGTHS.shoot
+	_punch_remaining = maxf(0.0,_punch_remaining-delta)
+	upper_action = "shoot" if _punch_remaining > 0 else "hold"
+	_overlay(upper_action,1.0-_punch_remaining/Rig.LENGTHS.shoot)

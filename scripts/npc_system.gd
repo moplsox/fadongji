@@ -53,7 +53,7 @@ func spawn_npc(asset_id: String, weapon_id := "") -> bool:
 	return _fail("前方没有可供 NPC 站立的空地，请换一个位置。")
 
 func _spawn(id: String, weapon_id: String, point: Vector3, yaw: float, hp: int, uid: String) -> bool:
-	var visual: Node3D = game.assets.make_visual(id)
+	var visual: Node3D = game.assets.make_character(id)
 	if not visual: return _fail(game.assets.last_error)
 	if not Rig.skeleton_of(visual):
 		visual.free()
@@ -130,7 +130,7 @@ func import_motion(path: String, id: String, slot: String) -> bool:
 	if source_doc.append_from_buffer(bytes,"",state) != OK: return _fail("无法解析动作 GLB。")
 	var source := source_doc.generate_scene(state) as Node3D
 	if not source: return _fail("动作 GLB 没有场景。")
-	var target: Node3D = game.assets.make_visual(id)
+	var target: Node3D = game.assets.make_character(id)
 	if not target:
 		source.free()
 		return _fail(game.assets.last_error)

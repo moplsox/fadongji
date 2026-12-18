@@ -137,7 +137,7 @@ func _add_actor(index: int) -> bool:
 	if SAMPLES.has(id): id = game.bundled_character(SAMPLES[id])
 	var visual: Node3D
 	if not id.is_empty() and game.assets.get_entry(id).get("kind") == "prop":
-		visual = game.assets.make_visual(id)
+		visual = game.assets.make_character(id, true)
 	if not visual:
 		last_error = "找不到「%s」的模型 %s，请在演员表重新选择。" % [role.name, role.model]
 		return false

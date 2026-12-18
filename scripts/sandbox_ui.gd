@@ -155,7 +155,7 @@ func setup() -> void:
 	_import_kind.add_item("作为 NPC · 移动与互动")
 	_import_kind.add_item("武器 · 枪械")
 	_import_kind.add_item("载具 · 地面汽车")
-	_import_kind.add_item("作为主角 · 人形骨骼")
+	_import_kind.add_item("作为主角 · 支持无骨骼人形")
 	_import_row.add_child(_import_kind)
 	_dialog.get_vbox().add_child(_import_row)
 
@@ -415,7 +415,7 @@ func show_library(entries: Array, role: String = "", preferred_id: String = "") 
 		"gun":"装备模型后按左键开火，按 R 装填。",
 		"car":"召唤汽车后靠近车身，按 E 上车。",
 		"npc":"生成后，靠近角色按 E 交谈，按 B 邀请打排球。",
-		"avatar":"选择人形角色，或导入带骨骼的 GLB。按 V 切换第一与第三人称。"
+		"avatar":"站姿人形 GLB 可自动生成骨架。点「匹配骨骼」校准，V 切换视角。"
 	}
 	var shell := _shell("工作台", subtitles[_library_role])
 	var tabs := HBoxContainer.new()

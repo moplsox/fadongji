@@ -42,8 +42,14 @@ func setup(host: CanvasLayer, game: Node, id: String) -> void:
 		return
 	skeleton = Rig.skeleton_of(model)
 	if not skeleton:
-		layout.add_child(ui._label("这个 GLB 没有骨骼。请在 Blender 中连同模型和蒙皮一起导出骨架。", 18, ui.ORANGE))
-		model.free()
+		var binder = preload("res://scripts/auto_rig.gd")
+		if not binder.plausible(model.get_meta("preview_bounds"),model.get_meta("collision_points")):
+			layout.add_child(ui._label(binder.ERROR,16,ui.ORANGE))
+			model.free()
+			return
+		var fit = preload("res://scripts/auto_rig_ui.gd").new()
+		layout.add_child(fit)
+		fit.setup(ui,game,id,model)
 		return
 	joints = Rig.identify(skeleton, id)
 	layout.add_child(ui._label("先选左侧关节，再点模型上的骨点或右侧骨骼名。左右以角色自身为准。", 16, ui.MUTED))
