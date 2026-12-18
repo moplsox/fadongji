@@ -10,7 +10,53 @@ var part_name := ""
 var compact := false
 var pivot := Vector3.ZERO
 var pose := Transform3D.IDENTITY
-static var material: StandardMaterial3D
+static var material: ShaderMaterial
+static var distant: StandardMaterial3D
+var fabric := false
+var accent := Color.TRANSPARENT
+
+# Three tileable channels for the machined finish, woven panels, and grain.
+# All guns and gloves share a single mipmapped swatch and shader.
+static func _finish_material() -> ShaderMaterial:
+	var detail := Image.create(128,128,false,Image.FORMAT_RGB8)
+	var rand := RandomNumberGenerator.new()
+	rand.seed = 187
+	for y in 128:
+		var line := rand.randf()
+		for x in 128:
+			var noise := rand.randf()
+			var weave := .5+.24*cos((x+y)*PI*.5)+.23*sin((x-y)*PI*.25)
+			detail.set_pixel(x,y,Color(.72*line+.28*noise,weave,noise))
+	detail.generate_mipmaps()
+	var result := ShaderMaterial.new()
+	var shader := Shader.new()
+	shader.code = """shader_type spatial;
+uniform sampler2D grain : filter_linear_mipmap_anisotropic, repeat_enable;
+varying vec2 surface_uv;
+
+void vertex() {
+	vec3 a = abs(NORMAL);
+	surface_uv = vec2(VERTEX.z, (a.x > a.y) ? VERTEX.y : VERTEX.x);
+	if (a.z > max(a.x, a.y)) surface_uv = VERTEX.xy;
+	surface_uv *= 9.0;
+}
+
+void fragment() {
+	vec3 base = COLOR.rgb;
+	if (!OUTPUT_IS_SRGB) base = pow(base, vec3(2.2));
+	vec3 pattern = texture(grain, surface_uv).rgb - vec3(0.5);
+	float fabric = step(0.8, COLOR.a);
+	float trim = 1.0 - step(0.10, COLOR.a);
+	float fleck = mix(pattern.r * 0.20, pattern.g * 0.34, fabric) + pattern.b * 0.11;
+	float rim = pow(1.0 - max(0.0, dot(normalize(NORMAL), VIEW)), 3.0);
+	ALBEDO = base * (1.0 + fleck);
+	ROUGHNESS = clamp(COLOR.a + pattern.b * 0.14 - fleck, 0.25, 0.93);
+	METALLIC = (1.0 - fabric) * 0.43;
+	EMISSION = base * (0.042 + trim * 0.61) + vec3(0.08,0.12,0.17)*rim;
+}"""
+	result.shader = shader
+	result.set_shader_parameter("grain", ImageTexture.create_from_image(detail))
+	return result
 
 func begin(label: String, origin := Vector3.ZERO) -> void:
 	if compact and not part_name.is_empty(): return
@@ -20,13 +66,14 @@ func begin(label: String, origin := Vector3.ZERO) -> void:
 
 func finish() -> void:
 	if vertices.is_empty(): return
-	if not material:
-		material = StandardMaterial3D.new()
-		material.vertex_color_use_as_albedo = true
-		material.vertex_color_is_srgb = true
-		material.roughness = 0.54
-		material.metallic = 0.18
-		material.metallic_specular = 0.55
+	if compact and not distant:
+		distant = StandardMaterial3D.new()
+		distant.vertex_color_use_as_albedo = true
+		distant.vertex_color_is_srgb = true
+		distant.roughness = 0.52
+		distant.metallic = 0.18
+	elif not compact and not material:
+		material = _finish_material()
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices
@@ -35,7 +82,7 @@ func finish() -> void:
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	mesh.surface_set_material(0, material)
+	mesh.surface_set_material(0, distant if compact else material)
 	parts[part_name] = [mesh, pivot * 0.001]
 	vertices = PackedVector3Array()
 	normals = PackedVector3Array()
@@ -46,6 +93,8 @@ func _face(a: Vector3, b: Vector3, c: Vector3, d: Vector3, tint: Color) -> void:
 	var normal := (c-a).cross(b-a).normalized()
 	var i := vertices.size()
 	var color := tint.darkened(clampf(-normal.y * 0.12, 0, 0.12))
+	if not compact:
+		color.a = .06 if tint==accent else (.86 if fabric else .54-.17*tint.v)
 	for v:Vector3 in [a,b,c,d]:
 		vertices.push_back((v-pivot)*0.001)
 		normals.push_back(normal)

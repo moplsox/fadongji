@@ -72,6 +72,7 @@ func design(index:int, low_detail:bool) -> Dictionary:
 	body = Color(spec[2])
 	trim = Color(spec[3])
 	light = Color(spec[4])
+	accent = light
 	style = spec[5]
 	stock = spec[6]
 	mag = spec[7]
@@ -90,6 +91,7 @@ func design(index:int, low_detail:bool) -> Dictionary:
 			if pistol: _handgun()
 			else: _long_gun()
 			_magazine()
+			if not compact: _cartridge()
 			_bolt()
 			_sights()
 			_muzzle()
@@ -154,6 +156,14 @@ func _handgun() -> void:
 			for i in 3:
 				block(Vector3((w/2+2)*s,71,16+i*12-frame),Vector3(2.5,10,7),DARK,1,Basis(Vector3.RIGHT,0.4))
 	block(Vector3(0,bore+18,-51),Vector3(26,8,55),DARK,2)
+	if not compact:
+		for i in 5:
+			block(Vector3(0,bore+22,-69+i*9),Vector3(20,1,4),EDGE,1)
+		block(Vector3(0,bore+3,44),Vector3(w-9,18,4),GRAPHITE,3)
+		barrel(Vector3(0,bore+3,47),11,4,EDGE)
+		barrel(Vector3(0,bore+3,49),7,2,BLACK, Basis.IDENTITY,6)
+		for s in [-1,1]:
+			block(Vector3(s*(w*.5-9),bore+4,46),Vector3(2.5,9,2),light,.7)
 
 func _stock() -> void:
 	var end := [243,201,221,266][stock] as int
@@ -205,6 +215,11 @@ func _long_gun() -> void:
 		for j in 3:
 			block(Vector3(sx+sign_x*3,67,-126+10*j),Vector3(2,29,5),light if j==0 else DARK,0.8,Basis(Vector3.RIGHT,0.55))
 		_mark(Vector3(sx+sign_x*3,68,-66),sign_x)
+	if not compact:
+		for i in 3:
+			block(Vector3(0,108,13+i*14),Vector3(w-21,6,8),DARK,1)
+		for i in 6:
+			block(Vector3(0,108,-117-i*7),Vector3(w-25,5,4),GRAPHITE,1)
 	var center := -(front+guard)*0.5
 	var guard_length := guard-front
 	barrel(Vector3(0,bore,-length*0.5),26,length-20,BLACK)
@@ -226,8 +241,10 @@ func _long_gun() -> void:
 		block(Vector3(sign_x*g*0.48,59,center),Vector3(4,6,guard_length-26),light if id==20 else GRAPHITE,1)
 	if id in [7,8]:
 		barrel(Vector3(0,39,center-8),31,guard_length+65,BLACK)
+		if id==7: begin("Pump",Vector3(0,39,center))
 		block(Vector3(0,39,center),Vector3(w,47,131),GRAPHITE,7)
 		for j in 8: block(Vector3(0,40,center+48-13*j),Vector3(w+4,51,7),body,2)
+		if id==7: begin("Bridge")
 	if id in [14,16,17]:
 		for sign_x in [-1,1]:
 			var begin_leg := Vector3(sign_x*16,44,-guard+21)
@@ -304,6 +321,18 @@ func _magazine() -> void:
 				segment(a,b,3,6,color,0)
 				segment(b,c,3,6,color,0)
 
+func _cartridge() -> void:
+	var z := -122.0 if stock!=3 else 111.0
+	var center := Vector3(0,26,z)
+	if pistol: center = Vector3(0,48,-12)
+	var base := pivot
+	begin("Round",base)
+	var size := 18. if id in [4,7,8] else (11. if pistol else 13.)
+	var depth := 26. if pistol else 38.
+	barrel(center,size,depth,BRASS)
+	barrel(center+Vector3(0,0,-depth*.5),size*.86,7,Color("c28254"))
+	barrel(center+Vector3(0,0,depth*.5),size*1.07,3,Color("ffeca8"))
+
 func _bolt() -> void:
 	begin("Ejection",Vector3(w/2,68,-59))
 	block(Vector3(w/2+3,68,-59),Vector3(5,25,67),BLACK,1)
@@ -363,6 +392,7 @@ func _sights() -> void:
 			var d := 66.0 if sight==4 else 57.0
 			_ring(reticle,d,10,216,GRAPHITE)
 			for s in [-1,1]:
+				block(Vector3(0,125,z+s*33),Vector3(30,19,16),DARK,4)
 				var ring := reticle+Vector3(0,0,s*94)
 				_ring(ring,d+16,15,63,DARK)
 				_ring(ring,d+18,14,8,trim)
@@ -425,13 +455,18 @@ func _device() -> void:
 			block(Vector3(-80+94*s,104,-94+13*j),Vector3(24,4,6),DARK,1)
 	for j in 3:
 		var p := Vector3(-80+48*(j-1),85,-66)
+		begin("Cell%d"%j,p)
 		barrel(p,46,147,BLACK)
 		barrel(p,33,151,light)
 		barrel(p,25,153,body)
 		for k in 7:
 			block(p+Vector3(0,24,-48+15*k),Vector3(26,7,7),light,1.5)
+	begin("Meter")
 	block(Vector3(-80,47,27),Vector3(151,38,9),BLACK,4)
 	for j in 9:
-		block(Vector3(-80+14*(j-4),47,32),Vector3(9,15,3),light if j<7 else EDGE,1.3)
+		block(Vector3(-80+14*(j-4),47,32),Vector3(9,15,3),EDGE,1.3)
+	for j in 9:
+		begin("Meter%d"%j)
+		block(Vector3(-80+14*(j-4),47,33),Vector3(9,15,3),light,1.3)
 	support = Vector3(-168,16,-42)
 	muzzle = Vector3(-80,107,-180)

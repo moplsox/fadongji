@@ -24,6 +24,7 @@ var npcs = NpcSystem.new()
 var theater = preload("res://scripts/theater.gd").new()
 var avatar: Node3D
 var sports: CanvasLayer
+var ops: CanvasLayer
 var gates: Node3D
 var _punch_cooldown := 0.0
 var _character_ids := {}
@@ -792,6 +793,11 @@ func _on_action(action: String,payload: Dictionary) -> void:
 				var id := import_asset("res://assets/maps/harbor_sports.glb","map")
 				if not id.is_empty():
 					ui.toast("走进球场光圈，单击左键参赛    ·    M 海港导览    ·    F6 小剧场")
+		"arc_ops":
+			if is_instance_valid(ops) or is_instance_valid(sports): return
+			ops = preload("res://scripts/ops/entry.gd").new()
+			add_child(ops)
+			ops.start(self)
 		"sports": ui.show_sports(self)
 		"play_sport":
 			if is_instance_valid(sports) or payload.kind not in ["futsal","volleyball"]: return
