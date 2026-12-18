@@ -61,6 +61,7 @@ var _scheduled: Array = []
 var _flashes: Array = []
 var _aim: Node3D
 var _aim_key := ""
+var _trajectory := ImmediateMesh.new()
 var _interior: Node3D
 var _interior_kind := ""
 var preview_radius := 0.0
@@ -107,7 +108,7 @@ func reset() -> void:
 	preview(null,-1)
 
 func _clear(a) -> void:
-	for status in ["remote","zero","excess","bound","concussed","protected","lock","light","light_time","chill","factor"]:
+	for status in ["remote","zero","excess","bound","concussed","protected","lock","light","light_time","chill"]:
 		a.status.erase(status)
 	a.blind = 0.
 	a.slow = 1.
@@ -211,7 +212,8 @@ func _target(a, spec: Dictionary) -> Dictionary:
 		return result
 	if spec.id=="pulse":
 		# Same fixed gravity and launch velocity used in _projectile().
-		result.pos = _predict(a,spec)
+		result.path = _predict(a,spec)
+		result.pos = result.path[-1]
 		return result
 	var floor_hit := _ray(limit+Vector3.UP*.05,limit+Vector3.DOWN*10.)
 	if floor_hit.is_empty() or floor_hit.normal.y<.67:
@@ -264,8 +266,22 @@ func preview(a, index: int) -> void:
 			Fx._piece(_aim,"box",size,Vector3.UP*(size.y*.5),Fx._paint(Color(c,.22)))
 		elif spec.id in ["flare","nova","probe","pulse","heal","protect"]:
 			Fx.orb(_aim,.19,Color(c,.74))
+		if spec.id=="pulse":
+			var path := MeshInstance3D.new()
+			path.mesh = _trajectory
+			path.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_aim.add_child(path)
 	_aim.global_position = t.pos
 	_aim.rotation.y = t.yaw
+	if spec.id=="pulse":
+		_trajectory.clear_surfaces()
+		_trajectory.surface_begin(Mesh.PRIMITIVE_LINES,Fx._paint(c.lightened(.38)))
+		for i in range(1,t.path.size()):
+			var end: Vector3 = _aim.to_local(t.path[i])
+			var start: Vector3 = _aim.to_local(t.path[i-1])
+			_trajectory.surface_add_vertex(start.lerp(end,.18))
+			_trajectory.surface_add_vertex(end)
+		_trajectory.surface_end()
 	preview_pos = t.pos
 	preview_radius = spec.radius
 
@@ -529,17 +545,19 @@ func _arc(pos: Vector3, speed: Vector3, step: float, a) -> Dictionary:
 	return {"pos":hit.position+hit.normal*.034,"speed":speed.bounce(hit.normal)*.68,
 		"bounce":true,"contact":(hit.collider.collision_layer&2)!=0}
 
-func _predict(a, spec: Dictionary) -> Vector3:
+func _predict(a, spec: Dictionary) -> PackedVector3Array:
 	var p: Vector3 = a.eye()
+	var path := PackedVector3Array([p])
 	var v := _launch(a.forward())
 	var bounce := 0
 	for i in 40:
 		var step := _arc(p,v,spec.duration/40.,a)
 		p = step.pos
+		path.append(p)
 		v = step.speed
 		if step.bounce: bounce += 1
 		if bounce>=3 or step.contact: break
-	return p
+	return path
 
 func _projectile(f: Dictionary, dt: float) -> void:
 	var step := _arc(f.pos,f.speed,dt,f.actor)
@@ -739,8 +757,10 @@ func _zone(f: Dictionary) -> void:
 				b.revealed = maxf(b.revealed,.94)
 
 func _slow(a, factor: float) -> void:
-	a.status.chill = .4
-	a.status.factor = minf(a.status.get("factor",1.),factor)
+	# Overlapping fields refresh only their own multiplier. Leaving ice
+	# while still in a weaker rift must release the stronger effect.
+	if not a.status.has("chill"): a.status.chill = {}
+	a.status.chill[factor] = .4
 	a.slow = minf(a.slow,factor)
 
 func _status(a, dt: float) -> void:
@@ -754,23 +774,28 @@ func _status(a, dt: float) -> void:
 	var s: Dictionary = a.status
 	if not a.alive:
 		if s.has("zero"): a.energy(false)
-		for key in ["zero","chill","factor","bound","concussed","excess","protected","light","light_time","remote"]:
+		for key in ["zero","chill","bound","concussed","excess","protected","light","light_time","remote"]:
 			s.erase(key)
 		a.blind = 0.
 		a.gravity_scale = 1.
 		a.slow = 1.
 		a.buff = 1.
 		return
-	for tag in ["zero","excess","bound","concussed","protected","lock","light_time","chill"]:
+	for tag in ["zero","excess","bound","concussed","protected","lock","light_time"]:
 		if not s.has(tag): continue
 		s[tag] -= dt
 		if s[tag]<=.0:
 			s.erase(tag)
 			if tag=="zero": a.energy(false)
-			if tag=="chill": s.erase("factor")
 			if tag=="light_time": s.erase("light")
 	a.blind = s.get("light",0.)*smoothstep(0.,.8,s.get("light_time",0.))
-	a.slow = s.get("factor",1.)
+	a.slow = 1.
+	if s.has("chill"):
+		for factor in s.chill.keys():
+			s.chill[factor] -= dt
+			if s.chill[factor]<=0.: s.chill.erase(factor)
+			else: a.slow = minf(a.slow,factor)
+		if s.chill.is_empty(): s.erase("chill")
 	a.buff = 1.
 	a.gravity_scale = 1.
 	if s.has("zero"):

@@ -21,7 +21,7 @@ func _draw() -> void:
 	var flash := clampf(a.blind,0.,1.) if a.alive else 0.
 	if flash>0.:
 		rect(-1200,-800,3840,2500,Color(.94,.99,1.,flash))
-	if g.tactical:
+	if g.tactical and flash<.55:
 		draw_map(true)
 		return
 	if a.alive:
@@ -82,7 +82,10 @@ func _clock_bar() -> void:
 	if g.phase=="end": state = "回合结束"
 	var side := "进攻方" if g.attacking==0 else "防守方"
 	var text := "%s    /    第 %d 回合    /    %s" % [side,g.round_no,state]
-	if g.practice(): text = "%s    /    [ %s ]  免费装备" % [g.mode_names[g.mode],g.key_text("shop")]
+	if g.practice():
+		var kind: String = g.mode_names[g.mode]
+		if g.mode=="deathmatch": kind += "   ·   目标 %d"%g.target
+		text = "%s    /    [ %s ]  免费装备" % [kind,g.key_text("shop")]
 	badge(505,70,430,31,text,FIRE if g.planted else SALT,GLASS,15)
 	if g.planted:
 		meter(505,101,421,3,g.clock/T.FUSE,FIRE)
@@ -159,6 +162,21 @@ func _loadout(a) -> void:
 	if status: badge(516,733,408,31,"   /   ".join(status),GOLD,GLASS,15)
 	if a.reloading>0:
 		meter(1123,865,269,4,1.-a.reloading/a.gun.reload,SEA)
+	if (a.equipping>0 or a.inspecting>0) and g.me.alive:
+		_slots(a)
+
+func _slots(a) -> void:
+	var y := 730
+	for i in 4:
+		var id: int = a.inventory[i]
+		if id<0: continue
+		var c := SEA if i==a.slot else SALT
+		var key: String = g.key_text(["primary","pistol","knife","device"][i])
+		plate(1237,y,177,35,GLASS,8.)
+		center(1240,y+23,67,key,14,c,true)
+		gun(1314,y+17,73,id,c)
+		if i==a.slot: rect(1237,y,3,35,SEA)
+		y-=40
 
 func _aim(a) -> void:
 	if not a.ads and not a.interaction and a.slot!=3:
@@ -172,8 +190,9 @@ func _aim(a) -> void:
 		var angle: float = a.hit_angle-PI*.5
 		for i in 4:
 			draw_arc(MID,96+i*4,angle-.39+.07*i,angle+.39-.07*i,26,Color(FIRE,t*(1.-i*.23)),4.4,true)
-		for i in 6:
-			draw_rect(Rect2(-1,-1,1442,902).grow(-5*i),Color(FIRE,t*.25*(1.-i*.15)),false,6.)
+		var window:Vector2 = get_viewport_rect().size/ui.root.scale
+		for i in 12:
+			draw_rect(Rect2(MID-window*.5,window).grow(-3*i),Color(FIRE,t*.27*(1.-i/12.)),false,3.)
 	if a.confirm>0:
 		for i in 4:
 			var d := Vector2.UP.rotated(PI*.25+i*PI*.5)

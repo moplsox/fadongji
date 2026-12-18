@@ -51,6 +51,8 @@ func setup(game) -> void:
 	notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	notice.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	notice.clip_text = true
+	notice.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	notice.add_theme_font_size_override("font_size",18)
 	notice.add_theme_color_override("font_color",Color("ffdf99"))
 	var toast := StyleBoxFlat.new()

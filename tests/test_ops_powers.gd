@@ -214,6 +214,15 @@ func _recon_tests() -> void:
 
 func _timing_tests() -> void:
 	reset(0)
+	a.pitch = 0.
+	p.preview(a,0)
+	check("projectile trajectory has visible segments",p._trajectory.get_surface_count()==1)
+	p.preview(a,-1)
+	await cast(0)
+	check("cooldown blocks a second charge",a.charges[0]==1 and not lab.cast(a,0))
+	wait_for(1.9)
+	check("cooled paid charge remains available",a.charges[0]==1 and lab.cast(a,0))
+	reset(0)
 	a.wish = Vector3.RIGHT
 	var ok: bool = lab.cast(a,2)
 	wait_for(.04)
@@ -238,6 +247,21 @@ func _timing_tests() -> void:
 	ally.hp = 100.
 	wait_for(.4)
 	check("redundant healing refunded",a.cooldowns[2]==0. and a.charges[2]==1)
+	reset(6)
+	await cast(0)
+	wait_for(1.)
+	ally.hero = 2
+	ally.global_position = Vector3(0.,0.,1.)
+	ally.pitch = -.24
+	ally.charges[0] = 1
+	lab.cast(ally,0)
+	wait_for(.5)
+	check("overlapping slows use strongest field",is_equal_approx(enemy.slow,Powers.info(6,0).power))
+	wait_for(6.)
+	check("weaker field remains after ice expires",is_equal_approx(enemy.slow,Powers.info(2,0).power))
+	p.reset()
+	wait_for(.02)
+	check("round reset clears remaining effects",enemy.slow==1. and p.fields.is_empty() and p._scheduled.is_empty())
 
 func _run() -> void:
 	root.add_child(lab)

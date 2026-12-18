@@ -382,7 +382,8 @@ func marker(i: int,p: Vector3) -> void:
 	if i==1 and id==1:
 		a.facing(Vector3(0,3.,-17.84),Z)
 	else:
-		a.facing(Vector3((17 if id==0 else 18)*side,3.4,-12.8),X*side)
+		var x := -18. if side<0 else (16. if id==1 else (17. if id==0 else 18.))
+		a.facing(Vector3(x,3.4,-13.8 if id==2 else (-11.54 if id==1 and side>0 else -12.8)),X*side)
 	a.box(Vector3(0,0,.26),Vector3(2.26,2.74,.67),INK)
 	a.text(Vector3(0,.13,.61),char(65+i),1.63,color)
 	a.text(Vector3(0,-.95,.61),"CORE",.24,WHITE)
