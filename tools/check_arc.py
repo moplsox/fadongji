@@ -16,7 +16,7 @@ CASES = [
     ("ops_match", "OPS_MATCH"), ("ops_live", "OPS_LIVE"),
     ("ops_ui", "ARC UI FAILURES 0"), ("ops_gun_skin", "OPS_GUN_SKIN OK"),
     ("ops_custom_map", "Custom map:"), ("ops_customization", "OPS_CUSTOM"),
-    ("auto_rig", "AUTORIG 19/19"),
+    ("auto_rig", "AUTORIG 19/19"), ("walk_upgrade", "WALK_UPGRADE"),
 ]
 
 def run(path, env, label, args, expected=""):

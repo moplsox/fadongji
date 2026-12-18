@@ -1,0 +1,32 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+ok originals absent
+ok profile restored
+ok local cache
+ok play imported map
+ok custom first person
+ok custom shot
+ok reload custom
+ok complete reload
+ok custom dropped weapon
+ok custom pickup
+ok restore stock
+ok saved fitting after restore
+ok re-equip local model without original
+ok FileDialog
+ok segmented magazine
+ok named parts
+ok GLB linear vertex paint
+ok anchor orientation
+ok replace one of two slots
+ok cycle back to previous skin
+ok cancel preserves selected skin
+ok segmented model shot and reload
+ok old magazine removed
+ok new magazine inserted
+ok segmented model ready
+ok restore built-in
+OPS_CUSTOM 26/26

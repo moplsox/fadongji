@@ -1,0 +1,33 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ok FileDialog
+ok preview
+ok manual pin
+ok save map
+ok FileDialog
+ok same asset reimport preserves edited points
+ok edit saved markers
+ok FileDialog
+ok reject undersized level
+ok preserve existing map
+ok FileDialog
+ok gun preview
+ok quarter turn
+ok adjust support hand independently
+ok adjust grip, scale and muzzle
+ok save custom gun
+ok armory preview
+ok per-slot defaults
+ok independent per-slot fits
+ok originals absent
+ok profile restored
+ok local cache
+ok play imported map
+ok custom first person
+ok custom shot
+ok reload custom
+ok complete reload
+ok custom dropped weapon
+ok custom pickup
+ok custom map autonomous AI
+OPS_CUSTOM 30/30

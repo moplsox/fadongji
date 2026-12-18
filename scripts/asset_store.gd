@@ -424,8 +424,32 @@ func _parse_scene(path: String) -> Node3D:
 	var wrapper := Node3D.new()
 	wrapper.name = "ImportedGLB"
 	wrapper.add_child(generated)
+	_enable_vertex_paint(wrapper)
 	_sanitize_nodes(generated)
 	return wrapper
+
+
+func _enable_vertex_paint(scene: Node) -> void:
+	# Runtime GLTFDocument may load COLOR_0 but leave the material flag off.
+	# glTF colours are linear factors multiplied by the base colour and texture.
+	# Only replace painted surfaces, as unpainted ones can share the material.
+	var variants := {}
+	for node in scene.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = node.mesh
+		if not mesh:
+			continue
+		for i in mesh.get_surface_count():
+			if not (mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_COLOR):
+				continue
+			var original := mesh.surface_get_material(i)
+			if original and (not original is BaseMaterial3D or original.vertex_color_use_as_albedo):
+				continue
+			if not variants.has(original):
+				var painted: BaseMaterial3D = original.duplicate() if original else StandardMaterial3D.new()
+				painted.vertex_color_use_as_albedo = true
+				painted.vertex_color_is_srgb = false
+				variants[original] = painted
+			mesh.surface_set_material(i, variants[original])
 
 
 func _sanitize_nodes(node: Node) -> void:

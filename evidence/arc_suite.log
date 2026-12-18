@@ -1,0 +1,14 @@
+import OK
+ops_shots OPS_SHOTS 16/16
+ops_arms OPS_ARMS 561/561
+ops_maps ops maps 1252 checks, 0 failures
+ops_powers POWERS 87/87
+ops_match OPS_MATCH 51/51
+ops_live OPS_LIVE ["buy", "live", "end", "over"] ["deploy", "rotate", "advance", "flank", "fight", "escort", "search", "hold", "cover", "deliver", "blind", "recover", "plant"] kills=8 result=[1, 0] 进攻方全灭
+ops_ui ARC UI FAILURES 0
+ops_gun_skin OPS_GUN_SKIN OK
+ops_custom_map Custom map: 258 checks, 0 failures
+ops_customization OPS_CUSTOM 30/30
+restart OPS_CUSTOM 27/27
+auto_rig AUTORIG 19/19
+walk_upgrade WALK_UPGRADE pomni-no-labels keep customized motion on spawn true

@@ -48,10 +48,10 @@ func pick(path:String) -> void:
 		for i in 2: await RenderingServer.frame_post_draw
 	ui.dialog.file_selected.emit(ProjectSettings.globalize_path(path))
 
-func snap(tag:String) -> void:
+func snap(tag:String, settle := true) -> void:
 	if not capture: return
-	await frames(28)
-	for f in 3: await RenderingServer.frame_post_draw
+	if settle: await frames(28)
+	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_jpg("/tmp/arc_fit_"+tag+".jpg",.95)
 
 func run() -> void:
@@ -172,6 +172,55 @@ func run() -> void:
 		check(ui.page=="gunfit" and is_equal_approx(ui.screen.settings.length,.915) and ui.screen.settings.muzzle.z<0. and ui.screen.settings.support.y>0.,"saved fitting after restore")
 		press("应用外观")
 		check(g.gun_skins.has(9) and g.gun_skins.has(10),"re-equip local model without original")
+		var first:String = g.gun_skins[9].asset
+		press("导入枪械 GLB")
+		await pick("res://samples/models/signal_27.glb")
+		var signal_id := "author_prop_signal_27_v1"
+		var assembly:Node3D = ui.screen.stage.subject
+		check(assembly.get_meta("skin")==signal_id and assembly.get_node("Magazine").get_child_count()==2,"segmented magazine")
+		check(assembly.get_node("Bolt").get_child_count()==1 and assembly.get_node("Trigger").get_child_count()==1,"named parts")
+		var trigger:MeshInstance3D = assembly.get_node("Trigger").get_child(0)
+		var paint:StandardMaterial3D = trigger.get_active_material(0)
+		check(paint.vertex_color_use_as_albedo and not paint.vertex_color_is_srgb,"GLB linear vertex paint")
+		var muzzle:Vector3 = assembly.get_meta("muzzle")
+		var support:Vector3 = assembly.get_meta("support")
+		var sight:Vector3 = assembly.get_meta("reticle")
+		check(muzzle.z<support.z and support.z<0 and sight.y>muzzle.y and muzzle.y>0,"anchor orientation")
+		press("应用外观")
+		check(g.gun_skins[9].asset==signal_id and g.gun_skins[10].asset==first and g.local_guns().size()==2,"replace one of two slots")
+		press("上一个枪模")
+		press("试装本地枪模")
+		check(ui.screen.settings.asset==first and is_equal_approx(ui.screen.settings.length,.915),"cycle back to previous skin")
+		press("取消校准")
+		check(g.gun_skins[9].asset==signal_id,"cancel preserves selected skin")
+		await snap("signal_library")
+		press("返回大厅")
+		press("训练场")
+		press("开始游戏")
+		await frames(50)
+		click.pressed = true
+		root.push_input(click)
+		await frames(3)
+		click.pressed = false
+		root.push_input(click)
+		await frames(15)
+		check(g.me.ammo==24 and g.me.reload(),"segmented model shot and reload")
+		await frames(66)
+		var fresh:Node3D = g.arms.gun.get_node("Magazine")
+		var seat:Vector3 = g.arms.parts.Magazine
+		check(g.arms.old_mag.visible and not fresh.visible and g.arms.old_mag.position.distance_to(seat)>.05,"old magazine removed")
+		await snap("signal_old",false)
+		await frames(71)
+		check(not g.arms.old_mag.visible and fresh.visible and fresh.position.distance_to(seat)>.05,"new magazine in hand")
+		await snap("signal_reload",false)
+		await frames(70)
+		check(fresh.visible and fresh.position.is_equal_approx(seat) and g.me.reloading>0,"new magazine seated during reload")
+		await frames(100)
+		check(g.me.ammo==25 and not g.arms.old_mag.visible and g.me.reloading==0,"segmented model ready")
+		g.lobby()
+		await frames(3)
+		press("武器库")
+		press("AR-27")
 		press("校准枪械")
 		press("恢复原装武器")
 		press("返回大厅")

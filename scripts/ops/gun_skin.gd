@@ -33,10 +33,21 @@ static func build(id:int) -> Node3D:
 
 # Compare barrel and stock profiles. Use the longer of the two other
 # dimensions as height, with the grip hanging below the thinner end.
-static func _align(box:AABB, points:PackedVector3Array) -> Basis:
+static func _align(box:AABB, points:PackedVector3Array, markers:Dictionary = {}) -> Basis:
 	var axis := box.size.max_axis_index()
 	var up := (axis+1)%3
 	if box.size[(axis+2)%3]>box.size[up]: up = (axis+2)%3
+	# The muzzle can be bulkier than the stock. Prefer the authored direction
+	# when it has a clear projection along the barrel, without tilting the gun.
+	if markers.has("GripPoint") and (markers.has("MuzzlePoint") or markers.has("TipPoint")):
+		var barrel:Vector3 = markers.get("MuzzlePoint",markers.get("TipPoint"))-markers.GripPoint
+		var rise:Vector3 = markers.get("SightPoint",markers.GripPoint+barrel)-markers.GripPoint
+		if absf(barrel[axis])>.12*box.size[axis] and absf(rise[up])>.03*box.size[up]:
+			var direction := Vector3.ZERO
+			var vertical := Vector3.ZERO
+			direction[axis] = signf(barrel[axis])
+			vertical[up] = signf(rise[up])
+			return Basis.looking_at(direction,vertical).transposed()
 	var lo := box.end
 	var hi := box.position
 	var lo_max := box.position
@@ -67,7 +78,6 @@ static func _source(asset:String) -> Dictionary:
 	if not model: return {}
 	var bounds:AABB = _store.get_bounds(model)
 	var points:PackedVector3Array = model.get_meta("collision_points")
-	var align := _align(bounds,points)
 	# Limit repeated fitting work while the calibration sliders are dragged.
 	var samples := PackedVector3Array()
 	for i in range(0,points.size(),maxi(1,points.size()/8192)):
@@ -82,6 +92,7 @@ static func _source(asset:String) -> Dictionary:
 	for key in ["GripPoint","MuzzlePoint","TipPoint","SupportPoint","SightPoint"]:
 		var mark := model.find_child(key,true,false) as Node3D
 		if mark: markers[key] = Fit.local_to_root(mark,model).origin
+	var align := _align(bounds,points,markers)
 	_sources[asset] = {"version":version,"model":model,"bounds":bounds,"points":samples,
 		"align":align,"markers":markers}
 	return _sources[asset]
