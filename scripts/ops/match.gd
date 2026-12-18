@@ -17,6 +17,7 @@ func setup(parent,container) -> void:
 	host = parent
 	shell = container
 	read_settings()
+	GunSkin.setup(host.assets,gun_skins)
 	camera = Camera3D.new()
 	camera.near = .035
 	camera.far = 360.
@@ -53,15 +54,30 @@ func _tone() -> AudioStreamWAV:
 	return sample
 
 func start(kind:String,index:int,pick:int,level:int,options:Dictionary={}) -> void:
+	if index<0 or index>=map_count():
+		ui.note("请选择一张可用的地图")
+		return
+	var next
+	if index>=CUSTOM_START:
+		var info:Dictionary = custom_maps[index-CUSTOM_START]
+		next = preload("res://scripts/ops/custom_map.gd").new()
+		add_child(next)
+		var error:String = next.build_custom(host.assets,info.asset,info.markers)
+		if error:
+			next.free()
+			ui.note(info.name+" · "+error)
+			return
 	if phase!="lobby": _cleanup()
 	mode = kind
 	map_id = index
 	hero_id = pick
 	difficulty = level
 	save_settings()
-	arena = load("res://scripts/ops/maps.gd").new()
-	add_child(arena)
-	arena.build(index)
+	if next: arena = next
+	else:
+		arena = load("res://scripts/ops/maps.gd").new()
+		add_child(arena)
+		arena.build(index)
 	configure(options)
 	_pulse = 0.
 	_zoom = 1.
@@ -196,7 +212,7 @@ func _control() -> void:
 			"primary","pistol","knife","device": me.select(["primary","pistol","knife","device"].find(action))
 			"prev","next": _cycle(1 if action=="next" else -1)
 			"aim":
-				if me.reloading<=0 and me.casting<=0 and me.interaction=="" and me.gun.id<18:
+				if me.reloading<=0 and me.casting<=0 and me.interaction=="" and (me.gun.id<18 or me.gun.id==20):
 					me.inspecting = 0.
 					me.ads = (me.ads+1)%(3 if me.gun.id==14 else 2)
 			"inspect":
@@ -241,7 +257,7 @@ func _physics_process(dt:float) -> void:
 			for i in 3:
 				if a.cooldowns[i]<=0.: a.charges[i]=1
 		a.simulate(dt)
-		if a.alive and a.global_position.y < -8.: hurt(a,null,1000.,"坠落","坠落")
+		if a.alive and a.global_position.y < (arena.kill_y if map_id>=CUSTOM_START else -8.): hurt(a,null,1000.,"坠落","坠落")
 		if a==me and not a.alive and panel=="shop": open_panel("")
 	scan()
 	advance(dt)
@@ -277,3 +293,6 @@ func _render(dt:float) -> void:
 	if not a.alive: camera.rotate_object_local(Vector3.FORWARD,.24*smoothstep(0.,.55,a.dead_time))
 	powers.adjust_camera(camera,a)
 	arms.tick(dt,a)
+
+func _exit_tree() -> void:
+	GunSkin.clear()

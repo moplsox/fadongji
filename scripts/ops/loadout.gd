@@ -141,6 +141,9 @@ func _drop(a,idx:int,dist:float) -> void:
 		arena.add_child(visual)
 		visual.global_position = pos + Vector3.UP*.11
 		visual.rotation = Vector3(0.,a.rotation.y,PI*.5)
+		if visual.has_meta("skin"):
+			var bounds:AABB = visual.get_meta("bounds")
+			visual.global_position = pos-visual.basis*bounds.get_center()+Vector3.UP*(bounds.size.x*.5+.025)
 		drop_list.append({"id":id,"pos":pos,"ammo":a.magazines[idx],"reserve":a.pockets[idx],"model":visual})
 		a.refunds.erase(id)
 	a.inventory[idx] = -1

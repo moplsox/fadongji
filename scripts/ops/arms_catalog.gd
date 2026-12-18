@@ -51,6 +51,8 @@ var reticle := Vector3.ZERO
 var muzzle := Vector3.ZERO
 
 static func build(weapon_id:int, low_detail := false) -> Node3D:
+	var custom := preload("res://scripts/ops/gun_skin.gd").build(weapon_id)
+	if custom: return custom
 	var index := clampi(weapon_id,0,DESIGN.size()-1)
 	var key := index*2+int(low_detail)
 	if not cache.has(key):

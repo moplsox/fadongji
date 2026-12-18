@@ -41,7 +41,7 @@ var view := SubViewport.new()
 var camera := Camera3D.new()
 var rig := Node3D.new()
 var gun:Node3D
-var old_mag:MeshInstance3D
+var old_mag:Node3D
 var parts := {}
 var grips := {}
 var sleeve_l:Node3D
@@ -215,6 +215,9 @@ func fire(actor, end:Vector3, surface:String, normal:Vector3, fp:bool, extra:=fa
 	var aim:Vector3 = actor.forward()
 	var side:Vector3 = actor.global_basis.x
 	var origin := eye+aim*.60+side*.14+Vector3.DOWN*.19
+	if not fp and actor.skin and actor.skin.has_method("equipped_skin"):
+		var custom:Node3D = actor.skin.equipped_skin(id)
+		if custom: origin = custom.to_global(custom.get_meta("muzzle"))
 	var near_player := fp or eye.distance_squared_to(game.camera.global_position)<3600
 	if id!=18 and not extra:
 		audio.play(eye,str(id),fp,.72 if fp else .45)
@@ -289,7 +292,7 @@ func tick(dt:float, actor) -> void:
 		audio.play(Vector3.ZERO,"insert",true,.39,.89)
 	melee_time = maxf(0.,melee_time-dt)
 	cast_timer = maxf(0.,cast_timer-dt)
-	zoom = move_toward(zoom,1. if actor.ads and actor.reloading<=0 and actor.equipping<=0 and actor.casting<=0 and actor.inspecting<=0 and index<18 else 0.,dt*7.)
+	zoom = move_toward(zoom,1. if actor.ads and actor.reloading<=0 and actor.equipping<=0 and actor.casting<=0 and actor.inspecting<=0 and (index<18 or index==20) else 0.,dt*7.)
 	optic.sniper = index in [13,14,15]
 	optic.magnification = actor.ads
 	optic.power = actor.gun.zoom
@@ -334,7 +337,7 @@ func _pose(actor) -> void:
 	rot.x -= sway.y
 	var focus := smoothstep(0.,1.,zoom)
 	var aim:Vector3 = gun.get_meta("reticle")
-	pos = pos.lerp(Vector3(0,-aim.y,-.33 if pistol else -.361),focus)
+	pos = pos.lerp(Vector3(-aim.x,-aim.y,-.33 if pistol else -.361),focus)
 	rot = rot.lerp(Vector3.ZERO,focus)
 	var pulse := kick*exp(-shot_timer*23.)*(1.-.64*focus)
 	pos.z += .052*pulse

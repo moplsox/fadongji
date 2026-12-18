@@ -34,7 +34,10 @@ func setup(owner_ui) -> void:
 			var b := hit(box,_title(id),_choose.bind(id),_hover_card.bind(id))
 			b.mouse_exited.connect(_cancel_hover.bind(id))
 			if live: b.gui_input.connect(_card_input.bind(id))
-	if not live: return
+	if not live:
+		hit(Rect2(963,760,210,60),"导入枪械 GLB",ui.choose_file.bind("gun"))
+		hit(Rect2(1182,760,179,60),"校准枪械",ui.edit_gun)
+		return
 	if g.phase=="buy": hit(Rect2(1008,47,182,54),"提前开局",g.skip_buy)
 	hit(Rect2(963,670,398 if _free else 194,60),"购买装备",_order)
 	if not _free: hit(Rect2(1167,670,194,60),"出售装备",_resell)
@@ -91,7 +94,7 @@ func _cancel_hover(id: int) -> void:
 	if _intent==id: _intent = -1
 
 func _choose(id: int) -> void:
-	_pinned = false
+	_pinned = not live
 	_intent = -1
 	_focus(id)
 	if live: _order()
@@ -175,7 +178,7 @@ func _draw() -> void:
 			var hint := "单击装备" if _free else "单击购买，右键退货"
 			label(56,876,hint+"。中键锁定或解锁选择，点击队友头像赠送所选枪械。",15,DIM)
 	else:
-		label(56,787,"选择武器查看三档射程下的单发伤害。在 3D 预览上拖动可旋转武器。",17,DIM)
+		label(56,787,"点击武器锁定选择，拖动 3D 预览可旋转。右下角可替换该型号的外观。",17,DIM)
 		label(56,823,"购买阶段按 %s 进入商店，按 %s 丢枪，按 %s 拾取。" % [g.key_text("shop"),g.key_text("drop"),g.key_text("use")],17,DIM)
 
 func _floor_cash(after: int) -> int:
@@ -239,7 +242,7 @@ func _specs() -> void:
 		center(951+(i%3)*136,y,136,names[i],15,DIM)
 		center(951+(i%3)*136,y+30,136,vals[i],20,SALT,true)
 	if not live:
-		label(965,753,"首发误差     %.2f°     /     精度恢复    %.2f s" % [w.spread,w.recover],16,SEA)
+		label(965,735,"首发误差     %.2f°     /     精度恢复    %.2f s" % [w.spread,w.recover],16,SEA)
 		label(965,799,"装备耗时     %.2f s    /     移动时误差增加" % w.equip,16,DIM)
 
 func _utility() -> void:

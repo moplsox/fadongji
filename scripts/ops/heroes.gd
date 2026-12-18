@@ -259,6 +259,11 @@ func _equip(id:int) -> void:
 		var arms = load("res://scripts/ops/arms_catalog.gd")
 		_gun.add_child(arms.build(id, true))
 
+func equipped_skin(id:int) -> Node3D:
+	if _weapon!=id or not _gun.get_child_count(): return null
+	var model := _gun.get_child(0)
+	return model if model.has_meta("skin") else null
+
 ## Pole-vector two-link IK uses animated feet and grip targets. The segments
 ## only extend if a target falls beyond the measured reach of the two links.
 func _link(node:Node3D, a:Vector3, b:Vector3, length:float, front:Vector3) -> void:
@@ -329,6 +334,7 @@ func pose(dt:float, actor) -> void:
 	var aim := Basis.from_euler(Vector3(angle,-reload_t*0.58,-0.52*reload_t))
 	var grip := _body.position+Vector3(0.095,0.206+breath,0)+aim*Vector3(0,-0.018,-0.33+0.038*_recoil)
 	_gun.transform = Transform3D(aim,grip)
+	var custom := equipped_skin(weapon)
 	for i in 2:
 		var s := i*2-1
 		var p = _limbs[i]
@@ -350,7 +356,8 @@ func pose(dt:float, actor) -> void:
 		var shoulder := _body.position+_body.basis*Vector3(0.214*s,0.228,0)
 		var target := grip
 		if i==0:
-			target += aim*(Vector3(-0.041,0.007,-0.041) if weapon<5 else Vector3(-0.015,0.028,-0.278))
+			if custom and weapon>=5: target += aim*Vector3(custom.get_meta("support"))
+			else: target += aim*(Vector3(-0.041,0.007,-0.041) if weapon<5 else Vector3(-0.015,0.028,-0.278))
 			target = target.lerp(hip+Vector3(-0.19,0.06,-0.16),reload_t)
 			target = target.lerp(_body.position+Vector3(-0.21,0.23,-0.522),skill)
 			if weapon == 18: target = _body.position+Vector3(-0.28,0.062,-0.28)

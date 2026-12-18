@@ -43,7 +43,7 @@ func get_entry(id: String) -> Dictionary:
 	return entries.get(id, {}).duplicate(true)
 
 
-func import_glb(path: String, kind: String, preferred_id: String = "", require_skeleton := false) -> String:
+func import_glb(path: String, kind: String, preferred_id: String = "", require_skeleton := false, preview_only := false) -> String:
 	last_error = ""
 	if kind != "map" and kind != "prop":
 		last_error = "请选择作为地图或作为道具导入。"
@@ -111,6 +111,12 @@ func import_glb(path: String, kind: String, preferred_id: String = "", require_s
 	if entries.has(id) and str(entries[id].get("kind", "")) != kind:
 		last_error = "该稳定 ID 已用于另一种资源类型，请使用新的变体 ID。"
 		return ""
+	# The fitting screen uses its own short-lived store. Validate identically
+	# but do not overwrite a published revision until the user applies it.
+	if preview_only:
+		entries[id] = {"name":path.get_file().get_basename(),"kind":kind,"path":path,
+			"sha256":checksum,"orientation_quarters":turns,"id":id}
+		return id
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(ROOT))
 	var destination := ROOT + "/" + id + ".glb"
 	var pending := destination + ".pending"

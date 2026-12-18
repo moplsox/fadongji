@@ -1,0 +1,164 @@
+extends SceneTree
+## Run twice, in a fresh XDG_DATA_HOME. Only temporary copies are removed.
+var game
+var g
+var ui
+var count := 0
+var failures := 0
+var capture := false
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func check(value:bool, label:String) -> void:
+	count += 1
+	if value: print("ok ",label)
+	else:
+		failures += 1
+		printerr("FAIL ",label)
+
+func frames(n:int) -> void:
+	for i in n: await physics_frame
+
+func press(label:String) -> void:
+	for b in ui.screen.find_children("*","Button",true,false):
+		if b.text==label:
+			b.pressed.emit()
+			return
+	check(false,"missing "+label)
+
+func pick(path:String) -> void:
+	check(ui.dialog.visible,"FileDialog")
+	if capture:
+		RenderingServer.render_loop_enabled = true
+		for i in 3: await RenderingServer.frame_post_draw
+	ui.dialog.hide()
+	if capture:
+		for i in 2: await RenderingServer.frame_post_draw
+		RenderingServer.render_loop_enabled = false
+	ui.dialog.file_selected.emit(ProjectSettings.globalize_path(path))
+
+func snap(tag:String) -> void:
+	if not capture: return
+	await frames(28)
+	RenderingServer.render_loop_enabled = true
+	for f in 3: await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_jpg("/tmp/arc_fit_"+tag+".jpg",.95)
+	RenderingServer.render_loop_enabled = false
+
+func run() -> void:
+	capture = DisplayServer.get_name()!="headless" and "--capture" in OS.get_cmdline_user_args()
+	if capture: RenderingServer.render_loop_enabled = false
+	change_scene_to_file("res://scenes/main.tscn")
+	await scene_changed
+	game = current_scene
+	game._on_action("arc_ops",{})
+	g = game.ops.match_game
+	ui = g.ui
+	var map := "user://qa-fit-yard.glb"
+	var gun := "user://qa-fit-gun.glb"
+	var reload := "--reload" in OS.get_cmdline_user_args()
+	if not reload:
+		DirAccess.copy_absolute("res://assets/maps/test_yard.glb",map)
+		DirAccess.copy_absolute("res://samples/models/ak47_asuka__blood_strike.glb",gun)
+		press("导入地图 GLB")
+		await pick(map)
+		check(ui.page=="mapfit" and ui.screen.failure=="" and ui.screen.pins.size()==4,"preview")
+		await snap("map")
+		press("切换平面图")
+		press("A 目标区")
+		var editor = ui.screen
+		var p:Vector3 = editor.pins[2]
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.position = editor.origin + Vector2(p.x,p.z)*editor.scale_px-editor.FRAME.position
+		ev.pressed = true
+		editor.texture.gui_input.emit(ev)
+		check(editor.markers.has("SiteA") and not editor.failure,"manual pin")
+		await snap("pins")
+		press("应用地图")
+		check(ui.page=="lobby" and ui.arena>=3,"save map")
+		var old:int = ui.arena
+		press("地图点位")
+		check(ui.screen.markers.has("SiteA"),"edit saved markers")
+		press("取消校准")
+		press("导入地图 GLB")
+		await pick("res://samples/models/tern_unrigged.glb")
+		check(ui.page=="mapfit" and not ui.screen.failure.is_empty(),"reject undersized level")
+		press("应用地图")
+		press("取消校准")
+		check(ui.arena==old and g.map_count()==4,"preserve existing map")
+		press("武器库")
+		press("AR-27")
+		press("导入枪械 GLB")
+		await pick(gun)
+		check(ui.page=="gunfit" and ui.screen.failure.is_empty(),"gun preview")
+		press("旋转 X")
+		check(ui.screen.settings.turns.x==1,"quarter turn")
+		press("重置校准")
+		press("增加长度")
+		press("增加模型高度 Y")
+		press("切换左手和枪口")
+		press("增加枪口高度 Y")
+		check(ui.screen.settings.support.y>0. and ui.screen.settings.muzzle.y==0.,"adjust support hand independently")
+		press("切换左手和枪口")
+		press("减少枪口纵深 Z")
+		check(is_equal_approx(ui.screen.settings.length,.915) and ui.screen.settings.muzzle.z<0.,"adjust grip, scale and muzzle")
+		await snap("gun")
+		press("应用外观")
+		check(ui.page=="armory" and g.gun_skins.has(9),"save custom gun")
+		check(ui.screen.stage.subject.has_meta("skin"),"armory preview")
+		press("返回大厅")
+		DirAccess.remove_absolute(map)
+		DirAccess.remove_absolute(gun)
+	check(not FileAccess.file_exists(map) and not FileAccess.file_exists(gun),"originals absent")
+	check(g.gun_skins.has(9) and g.custom_maps.size()==1 and ui.arena==3,"profile restored")
+	check(g.host.assets.has_asset(g.gun_skins[9].asset) and g.host.assets.has_asset(g.custom_maps[0].asset),"local cache")
+	press("训练场")
+	press("开始游戏")
+	await frames(35)
+	check(g.phase=="live" and g.map_id==3 and g.me.grounded and g.arena.sites.size()==2,"play imported map")
+	check(g.arms.gun.has_meta("skin") and g.me.gun.id==9,"custom first person")
+	await snap("range")
+	var left:int = g.me.ammo
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	root.push_input(click)
+	await frames(3)
+	click.pressed = false
+	root.push_input(click)
+	check(g.me.ammo==left-1,"custom shot")
+	check(g.me.reload(),"reload custom")
+	await frames(118)
+	await snap("reload")
+	await frames(190)
+	check(g.me.ammo==25,"complete reload")
+	g.throw_gun(g.me)
+	check(g.drop_list.size()==1 and g.drop_list.front().model.has_meta("skin"),"custom dropped weapon")
+	check(g.pickup(g.me),"custom pickup")
+	g.lobby()
+	await frames(3)
+	if reload:
+		press("武器库")
+		press("AR-27")
+		press("校准枪械")
+		press("恢复原装武器")
+		check(not g.gun_skins.has(9) and not ui.screen.stage.subject.has_meta("skin"),"restore stock")
+		press("返回大厅")
+		press("下一张地图")
+		check(ui.arena==0,"restore built-in")
+	else:
+		press("快速模式")
+		press("开始游戏")
+		g.skip_buy()
+		await frames(340)
+		check(g.bots.minds.size()==9 and g.actors[5].position.distance_to(g.arena.spawns[1][0])>.5,"custom map autonomous AI")
+	g.leave()
+	await frames(3)
+	print("OPS_CUSTOM ",count-failures,"/",count)
+	if capture:
+		RenderingServer.render_loop_enabled = true
+		for frame in 3: await RenderingServer.frame_post_draw
+	for frame in 12: await process_frame
+	quit(1 if failures else 0)

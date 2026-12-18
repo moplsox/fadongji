@@ -18,6 +18,11 @@ var difficulty := 1
 var hero_id := 0
 var map_id := 0
 var bindings := KEYS.duplicate()
+const GunSkin := preload("res://scripts/ops/gun_skin.gd")
+const CUSTOM_START := 3
+const PROFILE_KEYS := ["skins","history","bindings","sensitivity","volume","map_id","hero_id","mode","difficulty","custom_maps","gun_skins"]
+var custom_maps := []
+var gun_skins := {}
 var skins := {}
 var history := []
 var sensitivity := .002
@@ -42,12 +47,16 @@ func read_settings() -> void:
 	previous_db = AudioServer.get_bus_volume_db(0)
 	var cfg := ConfigFile.new()
 	if cfg.load(PATH)==OK:
-		for key in ["skins","history","bindings","sensitivity","volume","map_id","hero_id","mode","difficulty"]:
+		for key in PROFILE_KEYS:
 			var value = cfg.get_value("arc",key,get(key))
 			if typeof(value) == typeof(get(key)): set(key,value)
 		for action in KEYS:
 			if action not in bindings: bindings[action] = KEYS[action]
-		map_id = clampi(map_id,0,2)
+		map_id = clampi(map_id,0,map_count()-1)
+		for id in gun_skins.keys():
+			if not host.assets.has_asset(gun_skins[id].asset):
+				note("缺少枪械外观 · " + str(gun_skins[id].asset))
+				gun_skins.erase(id)
 		difficulty = clampi(difficulty,0,4)
 		hero_id = clampi(hero_id,0,7)
 		if not mode in mode_names: mode = "ranked"
@@ -57,13 +66,15 @@ func read_settings() -> void:
 				skins.erase(i)
 	AudioServer.set_bus_volume_db(0,linear_to_db(maxf(.00001,volume)))
 
-func save_settings() -> void:
+func save_settings() -> bool:
 	AudioServer.set_bus_volume_db(0,linear_to_db(maxf(.00001,volume)))
 	var cfg := ConfigFile.new()
-	for key in ["skins","history","bindings","sensitivity","volume","map_id","hero_id","mode","difficulty"]:
+	for key in PROFILE_KEYS:
 		cfg.set_value("arc",key,get(key))
 	if cfg.save(PATH+".pending")!=OK or DirAccess.rename_absolute(PATH+".pending",PATH)!=OK:
 		note("设置未能写入，请检查可用磁盘空间")
+		return false
+	return true
 
 func key_text(action:String) -> String:
 	var code:int = bindings.get(action,0)
@@ -113,3 +124,51 @@ func make_hero(index:int,ally:bool) -> Node3D:
 	var native = preload("res://scripts/ops/heroes.gd").new()
 	native.setup(index,ally)
 	return native
+
+func map_count() -> int:
+	return CUSTOM_START + custom_maps.size()
+
+func map_title(index:int) -> String:
+	if index < CUSTOM_START: return map_names[index]
+	if index >= map_count(): return "本地地图"
+	return custom_maps[index-CUSTOM_START].name
+
+func map_code(index:int) -> String:
+	return ["NEON HARBOR","SOLARIS","FROSTLINE"][index] if index<CUSTOM_START else "LOCAL    /    GLB"
+
+func draft_file(path:String, kind:String) -> Dictionary:
+	var store = preload("res://scripts/asset_store.gd").new()
+	var role := "map" if kind=="map" else "prop"
+	var id:String = store.import_glb(path,role,"",false,true)
+	if id=="":
+		ui.note(store.last_error)
+		return {}
+	return {"store":store,"asset":id,"name":store.get_entry(id).name,"path":path,"role":role}
+
+func commit_file(data:Dictionary) -> bool:
+	if not data.has("path"): return true
+	var entry:Dictionary = data.store.get_entry(data.asset)
+	if not FileAccess.file_exists(data.path) or FileAccess.get_sha256(data.path)!=entry.sha256:
+		ui.note("文件已移动或修改，请重新选择")
+		return false
+	if host.assets.import_glb(data.path,data.role,data.asset)=="":
+		ui.note(host.assets.last_error)
+		return false
+	return true
+
+func remember_map(data:Dictionary,markers:Dictionary,sites:int) -> int:
+	var next := {"asset":data.asset,"name":data.name,"markers":markers.duplicate(true),"sites":sites}
+	var index := -1
+	var previous := custom_maps.duplicate(true)
+	var was := map_id
+	for i in custom_maps.size():
+		if custom_maps[i].asset==data.asset: index = i
+	if index<0:
+		index = custom_maps.size()
+		custom_maps.append(next)
+	else: custom_maps[index] = next
+	map_id = index + CUSTOM_START
+	if save_settings(): return map_id
+	map_id = was
+	custom_maps = previous
+	return -1

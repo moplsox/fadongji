@@ -104,8 +104,8 @@ func draw_map(large: bool) -> void:
 
 func _map_title() -> void:
 	mark(68,88,1.1)
-	label(68,181,MAP[g.map_id],33,SALT,-1,HORIZONTAL_ALIGNMENT_LEFT,true)
-	label(68,212,CODE[g.map_id],16,SEA)
+	label(68,181,g.map_title(g.map_id).left(14),33,SALT,-1,HORIZONTAL_ALIGNMENT_LEFT,true)
+	label(68,212,g.map_code(g.map_id),16,SEA)
 	line(68,250,319,250)
 	label(68,295,"战术地图",22,SALT,-1,HORIZONTAL_ALIGNMENT_LEFT,true)
 	var legend := ["当前视角与脚步范围","友方 / 技能范围","已发现的敌方","目标点 / 技能预览"]

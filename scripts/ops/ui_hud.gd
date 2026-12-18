@@ -263,7 +263,7 @@ func _board(finished: bool) -> void:
 	var title := ("比赛胜利" if g.winner==0 else "比赛失利") if finished else "计分板"
 	mark(143,72,1.1,outcome if finished else SEA)
 	label(201,104,title,31,outcome if finished else SALT,-1,HORIZONTAL_ALIGNMENT_LEFT,true)
-	label(145,142,"%s    /    %s    /    %s" % [MAP[g.map_id],g.mode_names[g.mode],AI[g.difficulty]],17,DIM)
+	label(145,142,"%s    /    %s    /    %s" % [g.map_title(g.map_id).left(14),g.mode_names[g.mode],AI[g.difficulty]],17,DIM)
 	center(577,111,112,str(g.scores[0]),47,SEA,true)
 	center(687,106,66,"VS",18,DIM,true)
 	center(751,111,112,str(g.scores[1]),47,FIRE,true)

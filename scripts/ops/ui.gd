@@ -20,6 +20,8 @@ var hero := 0
 var level := 1
 var custom := {"rounds":5,"cash":1800,"time":100,"buy":30,"defend":false}
 var shop_item := 9
+var draft := {}
+var file_role := "hero"
 var in_match := false
 var _message := ""
 var _remaining := 0.
@@ -69,7 +71,7 @@ func setup(game) -> void:
 	dialog.min_size = Vector2i(640,440)
 	var folder := ProjectSettings.globalize_path(DIRECTORY)
 	dialog.current_dir = folder if DirAccess.dir_exists_absolute(folder) else OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)
-	dialog.file_selected.connect(_apply_skin)
+	dialog.file_selected.connect(_apply_file)
 	root.add_child(dialog)
 	_resize()
 	get_viewport().size_changed.connect(_resize)
@@ -115,6 +117,7 @@ func show_page(next: String) -> void:
 	match page:
 		"lobby","heroes","history": screen = Lounge.new()
 		"armory","shop": screen = Store.new()
+		"mapfit","gunfit": screen = preload("res://scripts/ops/ui_fitting.gd").new()
 		"settings","pause","exit": screen = Options.new()
 		_: screen = Hud.new()
 	screen.name = "Arc" + (page.capitalize() if page!="" else "Hud")
@@ -136,7 +139,8 @@ func handle(event: InputEvent) -> bool:
 			show_page("pause")
 			return true
 		if not in_match:
-			if page=="lobby": g.leave()
+			if page in ["mapfit","gunfit"]: screen.cancel()
+			elif page=="lobby": g.leave()
 			else: show_page("lobby")
 			return true
 	return false
@@ -150,8 +154,42 @@ func note(text: String) -> void:
 	_remaining = 3.2
 
 func choose_skin() -> void:
+	file_role = "hero"
+	dialog.filters = PackedStringArray(["*.glb ; GLB 角色模型"])
 	dialog.title = "替换 %s 的外观  /  保留技能与命中判定" % Lounge.Heroes.info(hero).name
 	dialog.popup_centered_clamped(Vector2i(920,570))
+
+func choose_file(role:String) -> void:
+	file_role = role
+	dialog.title = "导入战术地图" if role=="map" else "为 "+g.guns[shop_item].name+" 选择外观"
+	dialog.filters = PackedStringArray(["*.glb ; 自包含 GLB"])
+	dialog.popup_centered_clamped(Vector2i(920,570))
+
+func edit_map() -> void:
+	if arena<3:
+		choose_file("map")
+		return
+	draft = g.custom_maps[arena-3].duplicate(true)
+	draft.store = g.host.assets
+	show_page("mapfit")
+
+func edit_gun() -> void:
+	if not g.gun_skins.has(shop_item):
+		choose_file("gun")
+		return
+	var settings:Dictionary = g.gun_skins[shop_item]
+	draft = {"asset":settings.asset,"config":settings.duplicate(true),"store":g.host.assets,
+		"name":g.host.assets.get_entry(settings.asset).get("name","未命名")}
+	show_page("gunfit")
+
+func _apply_file(path:String) -> void:
+	if file_role=="hero":
+		_apply_skin(path)
+		return
+	var data:Dictionary = g.draft_file(path,file_role)
+	if data.is_empty(): return
+	draft = data
+	show_page(file_role+"fit")
 
 func _apply_skin(path: String) -> void:
 	var message: String = g.import_hero(hero,path)

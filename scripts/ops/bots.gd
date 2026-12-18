@@ -66,6 +66,11 @@ var _retriever = null
 var _next_order := 0.0
 var _last_phase := ""
 var _deathmatch := false
+var _base := Vector3.ZERO
+var _back := Vector3.BACK
+var _right := Vector3.RIGHT
+var _separation := 64.
+var _center := Vector3.ZERO
 
 func setup(host) -> void:
 	game = host
@@ -80,6 +85,12 @@ func reset() -> void:
 	_retriever = null
 	_deathmatch = game.mode == "deathmatch"
 	if game.mode == "training" or game.actors.is_empty(): return
+	_base = game.arena.spawns[0][0]
+	var defense:Vector3 = game.arena.spawns[1][0]
+	_back = _flat(_base-defense).normalized()
+	_right = UP.cross(_back)
+	_center = (_base+defense)*.5
+	_separation = maxf(10.,_flat(_base-defense).length())
 	_profile = LEVELS[clampi(game.difficulty,0,4)]
 	_site = game.rng.randi_range(0,game.arena.sites.size()-1)
 	for a in game.actors:
@@ -460,7 +471,7 @@ func _advance(b:Brain,patrol:=false) -> void:
 			_move(b,"deliver",game.arena.sites[b.site])
 			return
 	var side_route:bool=b.lane>=3 or b.lane==1
-	b.silent=side_route and absf(p.z)<7.0 and game.difficulty>0
+	b.silent=side_route and absf((p-_center).dot(_back))<_separation*.11 and game.difficulty>0
 	_move(b,"flank" if side_route else "advance",b.route[b.station])
 
 func _attack(b:Brain) -> void:
@@ -468,7 +479,7 @@ func _attack(b:Brain) -> void:
 	var p:Vector3=a.global_position
 	var objective:Vector3=game.arena.sites[b.site]
 	if game.carrier==a:
-		if p.z<0. or b.station>=b.route.size()-3:
+		if (p-_center).dot(_back)<0. or b.station>=b.route.size()-3:
 			_move(b,"deliver",objective)
 		else: _advance(b)
 		return
@@ -476,15 +487,15 @@ func _attack(b:Brain) -> void:
 	# a position from an opponent or from an unrevealed enemy-held device.
 	if game.carrier!=null and a.id%5==2 and game.difficulty>0:
 		var ally=game.carrier
-		if ally.global_position.z<27.:
-			var follow:Vector3=ally.global_position+Vector3(-1.5*b.sidestep,0,1.3)
+		if ally.global_position.distance_to(_base)>_separation*.08:
+			var follow:Vector3=ally.global_position-_right*1.5*b.sidestep+_back*1.3
 			if p.distance_to(follow)>2.4:
 				_move(b,"escort",follow)
 			else:
 				b.facing=ally.eye()+ally.forward()*8.
 				_move(b,"hold",NONE)
 			return
-	if p.distance_to(objective)<7. or (b.lane in [1,3,4] and p.z< -8.) or _time>27.:
+	if p.distance_to(objective)<7. or (b.lane in [1,3,4] and (p-_center).dot(_back)< -_separation*.125) or _time>27.:
 		if a.id%5 in [0,3] and _time<28. and game.difficulty>0:
 			_advance(b,true)
 		else:
@@ -496,12 +507,12 @@ func _defend(b:Brain) -> void:
 	var a=b.unit
 	var p:Vector3=a.global_position
 	var site:Vector3=game.arena.sites[b.site]
-	var entry:=site+Vector3(2.1*b.sidestep,0,8.3)
+	var entry:=site+_right*2.1*b.sidestep+_back*8.3
 	if a.id%5==4:
-		site=Vector3(0,0,-5.8)
-		entry=Vector3(0,0,4.8)
+		site=_center-_back*_separation*.09
+		entry=_center+_back*_separation*.075
 	if b.shield==NONE or b.shield.distance_to(site)>14.:
-		var offset:=Vector3(2.75*b.sidestep,0,-3.5+2.*float(a.id%3))
+		var offset:=_right*2.75*b.sidestep+_back*(-3.5+2.*float(a.id%3))
 		b.shield=_cover(b,site+offset,NONE,7.8,site)
 		if b.shield==NONE: b.shield=site+offset*.6
 	if _time>19.0 and (a.id%5 in [3,4] or _time>42.):

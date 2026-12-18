@@ -163,4 +163,8 @@ func run() -> void:
 		RenderingServer.render_loop_enabled = true
 		for i in 2: await RenderingServer.frame_post_draw
 	print("ARC UI FAILURES ",bad)
+	if capture:
+		RenderingServer.render_loop_enabled = true
+		for frame in 3: await RenderingServer.frame_post_draw
+	for frame in 12: await process_frame
 	quit(1 if bad else 0)

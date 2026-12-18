@@ -50,10 +50,18 @@ func configure(options: Dictionary) -> void:
 
 func _spawn(a, reset:bool) -> void:
 	var p:Vector3 = arena.spawns[0 if a.team==attacking else 1][a.id%5]
-	if mode=="training":
+	if map_id>=CUSTOM_START:
+		if mode=="training" and a.team==1 and arena.training_spawns.size()==5:
+			p = arena.training_spawns[a.id%5]
+	elif mode=="training":
 		if a.team==1: p = Vector3((a.id-7)*2.35,0,25.5+abs(a.id-7)*.8)
 		elif a.id>0: p = Vector3((a.id-2.5)*3.,0,35.5)
 	a.spawn(p,reset)
+	if map_id>=CUSTOM_START:
+		var point:Vector3 = arena.spawns[1 if a.team==attacking else 0][0]
+		if mode=="training" and a.team==0 and arena.training_spawns.size()==5:
+			point = arena.training_spawns[2]
+		a.rotation.y = atan2(p.x-point.x,p.z-point.z)
 	if practice():
 		a.cash = T.LIMIT
 		a.armor = 50.
@@ -286,7 +294,7 @@ func round_end(team:int,why:String) -> void:
 
 func finish_match() -> void:
 	phase = "over"
-	history.push_front({"date":Time.get_datetime_string_from_system(false,true),"map":map_id,"mode":mode,"hero":hero_id,
+	history.push_front({"date":Time.get_datetime_string_from_system(false,true),"map":map_id,"map_title":map_title(map_id),"mode":mode,"hero":hero_id,
 		"score":"%d – %d"%scores,"kills":me.kills,"deaths":me.deaths,"assists":me.assists,"won":winner==0})
 	history.resize(mini(32,history.size()))
 	save_settings()

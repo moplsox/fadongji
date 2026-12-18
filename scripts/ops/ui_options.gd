@@ -110,7 +110,7 @@ func _draw() -> void:
 		plate(460,216,520,444,INK,30)
 		rect(460,216,520,4,SEA)
 		center(491,299,458,"比赛暂停",32,SALT,true)
-		center(491,350,458,"%s     /     %s     /     %s" % [MAP[g.map_id],MATCH[MODES.find(g.mode)],AI[g.difficulty]],18,DIM)
+		center(491,350,458,"%s     /     %s     /     %s" % [g.map_title(g.map_id).left(14),MATCH[MODES.find(g.mode)],AI[g.difficulty]],18,DIM)
 		badge(506,392,428,60,"继续比赛",INK,SEA,20)
 		badge(506,462,428,60,"设置",SALT,CARD,19)
 		badge(506,532,428,60,"返回大厅",SALT,CARD,19)

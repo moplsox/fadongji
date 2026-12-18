@@ -55,8 +55,10 @@ func _menu() -> void:
 	if not dossier:
 		for i in 5:
 			hit(Rect2(57,176+51*i,335,48),MATCH[i],_change_mode.bind(i))
-		hit(Rect2(57,502,53,131),"上一张地图",func(): ui.arena = (ui.arena+2)%3)
-		hit(Rect2(110,502,282,131),"下一张地图",func(): ui.arena = (ui.arena+1)%3)
+		hit(Rect2(57,502,53,81),"上一张地图",func(): ui.arena = posmod(ui.arena-1,g.map_count()))
+		hit(Rect2(110,502,282,81),"下一张地图",func(): ui.arena = (ui.arena+1)%g.map_count())
+		hit(Rect2(57,583,171,50),"导入地图 GLB",ui.choose_file.bind("map"))
+		hit(Rect2(229,583,163,50),"地图点位",_map_action)
 		for i in 5:
 			hit(Rect2(57+68*i,686,63,48),AI[i],func(): ui.level = i)
 	hit(Rect2(57,766,335,77),"开始游戏" if not dossier else "确定英雄",ui.start if not dossier else ui.show_page.bind("lobby"))
@@ -71,6 +73,10 @@ func _menu() -> void:
 		for i in 5:
 			hit(Rect2(1186,203+i*64,45,50),"减少"+OPTION[i],_adjust.bind(i,-1))
 			hit(Rect2(1336,203+i*64,45,50),"增加"+OPTION[i],_adjust.bind(i,1))
+
+func _map_action() -> void:
+	if ui.arena>=3: ui.edit_map()
+	else: ui.arena = (ui.arena+1)%g.map_count()
 
 func _adjust(i: int,d: int) -> void:
 	if i==4:
@@ -138,7 +144,7 @@ func _config() -> void:
 
 func _landscape() -> void:
 	var index: int = ui.arena
-	var c: Color = [Color("71cfea"),Color("fda16f"),Color("bfd7f8")][index]
+	var c: Color = [Color("71cfea"),Color("fda16f"),Color("bfd7f8"),SEA][mini(index,3)]
 	draw_set_transform(Vector2(57,502))
 	plate(0,0,335,131,c.darkened(.48))
 	draw_circle(Vector2(257,44),31,c.lightened(.32))
@@ -165,15 +171,23 @@ func _landscape() -> void:
 			poly([230,43,215,61,201,59,184,19],c.darkened(.19))
 			poly([175,74,219,42,252,44,278,63,319,54,279,89,198,89],NIGHT)
 			rect(230,48,15,6,FIRE)
+		_:
+			for j in 12:
+				line(68+j*24,2,68+j*24,80,Color(SEA,.25))
+				line(50,10*j,335,10*j,Color(SEA,.25))
+			draw_arc(Vector2(237,41),25,0,TAU,32,SEA,1.6)
+			draw_circle(Vector2(237,41),5,SEA)
 	for i in 30:
 		rect(i*10,0,10,131,Color(INK,.71*(1.-i/30.)))
 	rect(0,81,324,50,Color(INK,.79))
-	chevron(25,62,-1,SALT)
-	chevron(313,62,1,SALT)
-	label(53,31,CODE[index],14,SALT,-1,HORIZONTAL_ALIGNMENT_LEFT,true)
-	label(53,65,MAP[index],26,SALT,-1,HORIZONTAL_ALIGNMENT_LEFT,true)
-	label(19,111,DESCRIPTION[index],16)
-	for i in 3: rect(266+i*17,103,13,4,SEA if i==index else LINE)
+	chevron(25,42,-1,SALT)
+	chevron(313,42,1,SALT)
+	label(51,27,g.map_code(index)+"    /    %d · %d"%[index+1,g.map_count()],13,SALT,-1,HORIZONTAL_ALIGNMENT_LEFT,true)
+	label(51,61,g.map_title(index).left(19),23,SALT,245,HORIZONTAL_ALIGNMENT_LEFT,true)
+	label(17,113,"＋ 导入地图 GLB",17,SEA)
+	line(171,91,171,120,LINE)
+	if index>=3: label(195,113,"编辑比赛点位",17,SALT)
+	else: label(189,113,"下一张地图    ›",16,SALT)
 	draw_set_transform(Vector2.ZERO)
 
 func _custom() -> void:
@@ -248,7 +262,7 @@ func _history() -> void:
 		label(120,y+48,row.date.replace("T"," "),13,DIM,148)
 		portrait(271,y+8,45,row.hero,c)
 		label(331,y+38,Heroes.info(row.hero).name,18)
-		label(479,y+38,MAP[row.map],18)
+		label(479,y+38,str(row.get("map_title",g.map_title(row.map))).left(13),18)
 		label(705,y+38,MATCH[MODES.find(row.mode)],18)
 		label(898,y+38,row.score,20,c)
 		label(1114,y+38,"%d    /    %d    /    %d" % [row.kills,row.deaths,row.assists],18)

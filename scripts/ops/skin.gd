@@ -40,5 +40,11 @@ func pose(dt:float, actor) -> void:
 	var grip:Vector3 = (avatar._joint("arm_r")+avatar._joint("arm_l"))*.5+Vector3(-.12,-.16,.22)
 	var dir := Vector3(.2,sin(actor.pitch),cos(actor.pitch)).normalized()
 	avatar._reach("r",grip)
-	avatar._reach("l",grip+dir*.21-Vector3.UP*.055)
 	weapon.transform = Transform3D(Basis.looking_at(dir),grip)
+	if weapon.has_meta("skin") and weapon_id>=5 and weapon_id!=18:
+		avatar._reach("l",weapon.transform*Vector3(weapon.get_meta("support")))
+	else: avatar._reach("l",grip+dir*.21-Vector3.UP*.055)
+
+func equipped_skin(id:int) -> Node3D:
+	if backup: return backup.equipped_skin(id)
+	return weapon if weapon and weapon_id==id and weapon.has_meta("skin") else null
