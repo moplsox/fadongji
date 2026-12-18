@@ -269,6 +269,12 @@ func _pose_cast() -> void:
 			if progress >= 1 and actor.animated and rig.slot != "idle":
 				rig.play_state("idle")
 			if progress >= 1: time -= stride
+			elif actor.animated:
+				var motion_clip: Animation = rig.clips.get_animation(motion)
+				if motion_clip.has_meta("stride_ratio") and rig.gait.rise > 0.0:
+					var distance: float = motion_clip.get_meta("stride_ratio") * rig.gait.rise
+					# Use actual blocking distance, even on a reversed cue or seek.
+					time = (local.z-actor.origin.z-actor.start_z)*motion_clip.length/distance
 		elif motion == "jump":
 			var t := clampf(elapsed / minf(0.9, cue.duration), 0, 1)
 			local.y += 2.55*t*(1-t)

@@ -203,6 +203,7 @@ func _physics_process(delta: float) -> void:
 		global_position = home
 		velocity = Vector3.ZERO
 	rig.play_state(animation)
+	if animation == "walk" and speed > 0.0: rig.player.speed_scale = rig.pace(speed)
 	title.modulate = Color("ffaa7b") if reaction > 0 else Color("a9e3d4")
 	if weapon_node:
 		var hand: int = rig.bones.get("hand_r",-1)

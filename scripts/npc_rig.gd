@@ -2,7 +2,7 @@ extends Node3D
 ## Builds locomotion, gesture and interaction clips against each imported bind pose.
 ## Imported motion clips use the same AnimationPlayer as the built-in clips.
 
-const BRISK_SHA256 := "e71a7b8d9de1956be990b289e52cd976675638752c6d84b953fe9bc05a940170"
+const BRISK_SHA256 := "fac77a533f488b0dc3575ac52cd42cee8eabae0ac1934ff338b3c224c1e666ac"
 const Mapping = preload("res://scripts/rig_mapping.gd")
 const Poses = preload("res://scripts/body_poses.gd")
 const SLOTS := ["idle","walk","attack","hit"]
@@ -46,6 +46,7 @@ const CLIPS := {
 	"punch":{"arm_r":[Vector3.ZERO,Vector3(-8,24,-23),Vector3(-15,79,-32),Vector3(-8,25,-22),Vector3.ZERO],"elbow_r":[Vector3.ZERO,Vector3(-25,45,0),Vector3(5,-8,0),Vector3(-22,39,0),Vector3.ZERO],"spine":[Vector3.ZERO,Vector3(1,-10,0),Vector3(7,12,0),Vector3(1,4,0),Vector3.ZERO],"arm_l":[Vector3.ZERO,Vector3(-10,-20,12),Vector3(-15,-20,16),Vector3(-5,-12,7),Vector3.ZERO]},
 	"hit":{"spine":[Vector3.ZERO,Vector3(-15,8,7),Vector3.ZERO],"head":[Vector3.ZERO,Vector3(-8,-4,0),Vector3.ZERO]}
 }
+var gait := preload("res://scripts/gait.gd").new()
 var skeleton: Skeleton3D
 var bones := {}
 var rest_rotation := {}
@@ -105,6 +106,7 @@ func build(model: Node3D, asset_id: String, _use_fists := false) -> bool:
 		var parent := skeleton.get_bone_parent(i)
 		if parent >= 0: frame = frame * skeleton.get_bone_global_pose(parent).basis
 		parent_frames[i] = frame.orthonormalized().get_rotation_quaternion()
+	gait.setup(self)
 	for state in SLOTS:
 		var anim: Animation = null
 		var path := motion_path(asset_id,state)
@@ -125,8 +127,10 @@ func _animation(state: String) -> Animation:
 	var anim := Animation.new()
 	anim.length = LENGTHS[state]
 	anim.loop_mode = Animation.LOOP_LINEAR if state in ["idle","walk","talk","wave","run","hold","crouch","crouch_walk"] else Animation.LOOP_NONE
+	var stride := state in ["walk","run"] and gait.rise > 0.0
 	for key in bones:
 		if key in ["hand_r","hand_l"]: continue
+		if stride and (key.get_slice("_",0) in ["leg","knee","foot"] or bones[key] in [gait.pelvis,gait.chest]): continue
 		var i: int = bones[key]
 		var track := anim.add_track(Animation.TYPE_ROTATION_3D)
 		anim.track_set_path(track,track_path(i))
@@ -156,13 +160,31 @@ func _animation(state: String) -> Animation:
 			var parent_q: Quaternion = parent_frames[i]
 			var pose: Quaternion = parent_q.inverse()*delta_q*parent_q*rest_rotation[i]
 			anim.rotation_track_insert_key(track,anim.length*k/(keys.size()-1),pose.normalized())
+	if stride: gait.bake(self,anim,state == "run")
+	else: gait.neutral(self,anim)
 	return anim
+
+func pace(speed: float, fallback := 1.0) -> float:
+	var clip := clips.get_animation(slot)
+	if not clip.has_meta("stride_ratio") or gait.rise <= 0.0: return fallback
+	var distance: float = clip.get_meta("stride_ratio") * gait.rise
+	return clampf(speed*clip.length/distance,0.65,1.78)
 
 func play_state(state: String, restart := false) -> void:
 	if slot == state and not restart: return
+	var previous := slot
+	var transitioning := previous in ["walk","run"] and state in ["walk","run"] and not restart
+	var phase := 0.0
+	if transitioning: phase = player.current_animation_position / maxf(0.001,player.current_animation_length)
 	slot = state
-	if restart: player.stop()
-	player.play(state,0.07)
+	var clip := clips.get_animation(state)
+	var external := gait.rise > 0.0 and clip.find_track(track_path(gait.root),Animation.TYPE_POSITION_3D) < 0
+	if restart or external:
+		player.stop()
+		gait.reset(self)
+	player.speed_scale = 1.0
+	player.play(state,0.13 if state in ["walk","run","idle"] else 0.07)
+	if transitioning: player.seek(phase*clip.length,true)
 
 func install(state: String, anim: Animation) -> void:
 	player.stop()
@@ -246,5 +268,9 @@ func retarget(source: Node3D, state: String, bundled_brisk := false) -> Animatio
 					var rot: Quaternion = original.track_get_key_value(t,k)
 					var converted: Quaternion = before_delta*(rot*rest_src.inverse())*after_delta*rest_rotation[di]
 					result.rotation_track_insert_key(dest_track,original.track_get_key_time(t,k),converted.normalized())
-			if result.get_track_count() > 0: return result
+			if result.get_track_count() > 0:
+				# Keep the authored arm swing. Rebuild sole contacts for this bind
+				# pose only for the known, bundled stride, never for user clips.
+				if bundled_brisk: gait.bake(self,result,false,true)
+				return result
 	return null

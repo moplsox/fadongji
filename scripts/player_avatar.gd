@@ -166,7 +166,7 @@ func update_pose(delta: float, crouching: bool) -> void:
 	rig.play_state(state)
 	var pace := 1.0
 	if state in ["run","walk","crouch_walk"]:
-		pace = clampf(velocity / (5.6 if state == "run" else 2.75),0.66,1.85)
+		pace = rig.pace(velocity,clampf(velocity / (5.6 if state == "run" else 2.75),0.66,1.85))
 	rig.player.advance(delta * pace)
 	upper_action = ""
 	_punch_remaining = maxf(0.0,_punch_remaining - delta)
@@ -210,7 +210,7 @@ func pose_combat(delta: float, speed: float, crouched: bool, airborne: bool, fir
 	rig.play_state(state)
 	var pace := 1.0
 	if state in ["walk","run","crouch_walk"]:
-		pace = clampf(speed / (5.3 if state == "run" else 1.8),0.65,1.9)
+		pace = rig.pace(speed,clampf(speed / (5.3 if state == "run" else 1.8),0.65,1.9))
 	rig.player.advance(delta*pace)
 	if firing: _punch_remaining = Rig.LENGTHS.shoot
 	_punch_remaining = maxf(0.0,_punch_remaining-delta)

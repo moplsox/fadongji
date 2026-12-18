@@ -5,25 +5,35 @@ extends RefCounted
 const DOWN := Vector3.DOWN
 const FORWARD := Vector3.BACK
 const SAMPLES := 12
+const STRIDE_SAMPLES := 40
 
 static func _arm_directions(state: String, side: float, phase: float) -> Array:
 	var rhythm := cos(phase * TAU)
 	var swing := rhythm * side
-	var upper := Vector3(side * 0.39, -1, -0.05).normalized()
-	var lower := Vector3(side * 0.20, -1, 0.22).normalized()
+	var upper := Vector3(side * 0.46, -1, -0.075).normalized()
+	var lower := Vector3(side * 0.24, -1, 0.24).normalized()
 	var beat := sin(phase * PI)
 	match state:
 		"walk", "run", "crouch_walk":
-			var pitch := 27.0 * swing + 3.0
-			var flex := 18.0 - 7.0 * swing
+			# The shoulder reverses first. The forearm follows, flexing further
+			# in front, and the elbow opens out as the sleeve passes the hip.
+			var t := TAU * phase + (PI if side < 0.0 else 0.0)
+			var back := cos(t - 0.14)
+			var passing := sin(t-0.23) ** 2
+			var pitch := 8.0 + 24.0*back + 1.6*sin(2.0*t-0.5)
+			var flex := 22.0 - 10.0*cos(t-0.59)
+			var open := 27.0 + 2.8*passing
+			var wrist := 14.0 + 2.0*passing + 1.4*back
 			if state == "run":
-				pitch = 43.0 * swing + 17.0
-				flex = 71.0 - 12.0 * swing
+				pitch = 23.0 + 40.0*back
+				flex = 72.0 - 15.0*cos(t-0.47)
+				open = 28.0 + 3.0*passing
+				wrist = 7.0 + 8.0*back
 			elif state == "crouch_walk":
-				pitch = 18.0 * swing + 7.0
-				flex = 42.0 - 9.0 * swing
-			upper = Vector3(side * 0.38, -1, 0).rotated(Vector3.RIGHT, deg_to_rad(pitch))
-			lower = Vector3(side * 0.20, -1, 0).rotated(Vector3.RIGHT, deg_to_rad(pitch - flex))
+				pitch = 9.0 + 18.0*back
+				flex = 42.0 - 9.0*cos(t-0.49)
+			upper = Vector3(side*tan(deg_to_rad(open)), -1, 0).rotated(Vector3.RIGHT, deg_to_rad(pitch))
+			lower = Vector3(side*tan(deg_to_rad(wrist)), -1, 0).rotated(Vector3.RIGHT, deg_to_rad(pitch-flex))
 		"idle":
 			lower.z += rhythm * 0.055
 		"jump":
@@ -68,7 +78,7 @@ static func _arm_directions(state: String, side: float, phase: float) -> Array:
 			lower.z += beat * 0.90
 	return [upper.normalized(),lower.normalized()]
 
-static func _insert(rig: Node3D, anim: Animation, track: int, index: int, phase: float, delta_rotation: Quaternion) -> void:
+static func insert_rotation(rig: Node3D, anim: Animation, track: int, index: int, phase: float, delta_rotation: Quaternion) -> void:
 	var parent: Quaternion = rig.parent_frames[index]
 	var pose: Quaternion = parent.inverse() * delta_rotation * parent * rig.rest_rotation[index]
 	anim.rotation_track_insert_key(track, anim.length * phase, pose.normalized())
@@ -82,14 +92,15 @@ static func arm_track(rig: Node3D, anim: Animation, track: int, role: String, st
 	var upper := Vector3(rig.reference_points[elbow] - rig.reference_points[arm]).normalized()
 	var lower := Vector3(rig.reference_points[wrist] - rig.reference_points[elbow]).normalized()
 	if upper.is_zero_approx() or lower.is_zero_approx(): return false
-	for sample in SAMPLES + 1:
-		var phase := float(sample) / SAMPLES
+	var samples := STRIDE_SAMPLES if state in ["walk","run","crouch_walk"] else SAMPLES
+	for sample in samples + 1:
+		var phase := float(sample) / samples
 		var directions := _arm_directions(state, 1.0 if side == "l" else -1.0, phase)
 		var rotation := Quaternion(upper,directions[0])
 		if rig.bones[role] == elbow:
 			# The forearm inherits the rotation of the upper arm and twist bones.
 			rotation = Quaternion(lower, (rotation.inverse() * directions[1]).normalized())
-		_insert(rig,anim,track,rig.bones[role],phase,rotation)
+		insert_rotation(rig,anim,track,rig.bones[role],phase,rotation)
 	return true
 
 # The same two-link solver is used for planted feet and grip targets.
@@ -139,5 +150,5 @@ static func lower_track(rig: Node3D, anim: Animation, track: int, role: String, 
 			if index == thigh: rotation = upper
 			elif index == knee: rotation = upper.inverse() * lower
 			else: rotation = lower.inverse()
-		_insert(rig,anim,track,index,phase,rotation)
+		insert_rotation(rig,anim,track,index,phase,rotation)
 	return true

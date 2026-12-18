@@ -45,32 +45,49 @@ def multiply(a, b):
             w*t + x*v - y*u + z*h, w*h - x*u - y*v - z*t)
 
 
-def brisk_walk(bones):
-    # The source faces +Z. Lower each arm out of its bind A-pose, then
-    # swing it in the sagittal plane. A bent elbow follows the shoulder.
+def cyclic_angle(keys, phase):
+    """Interpolate the contact, support and recovery poses across the seam."""
+    sample = phase * len(keys)
+    i = int(sample)
+    t = sample - i
+    a, b, c, d = (keys[j % len(keys)] for j in range(i - 1, i + 3))
+    return b + .5*t*(c-a + t*(2*a-5*b+4*c-d + t*(3*(b-c)+d-a)))
+
+
+def brisk_walk(bones, frames):
+    # Facing +Z, the left heel lands at phase zero. The other leg and
+    # arm repeat the same motion half a cycle later.
     offsets = {bone: offset for bone, _, offset in bones}
-    thigh = [-27, -22, -4, 19, 29, 21, 2, -19]
-    knee = [15, 9, 4, 5, 8, 26, 36, 28]
+    thigh = [-28, -23, -11, 1, 11, 16, 9, -10, -26, -32]
+    knee = [8, 16, 12, 6, 4, 11, 36, 56, 46, 23]
     tracks = {}
-    for sample in range(9):
-        phase = (sample % 8) * math.tau / 8
-        def add(bone, rotation):
-            tracks.setdefault(bone, []).append(rotation)
-        add("Spine", quaternion((3.5 - .6*math.cos(2*phase), 4*math.cos(phase), 0)))
+
+    def add(bone, rotation):
+        tracks.setdefault(bone, []).append(rotation)
+
+    for sample in range(frames + 1):
+        phase = (sample % frames) * math.tau / frames
+        add("Spine", quaternion((4.4 + math.sin(2*phase-.45), 6*math.cos(phase-.21),
+                                 -1.7*math.sin(phase-.15))))
         for side, outward in [("L", 1), ("R", -1)]:
-            stride = (sample + (4 if side == "R" else 0)) % 8
-            add("Leg." + side, quaternion((thigh[stride], 0, 0)))
-            add("Knee." + side, quaternion((knee[stride], 0, 0)))
-            swing = outward * math.cos(phase)
-            pitch = 31 * swing + 2
-            flex = 21 - 9 * outward * math.cos(phase - .23)
+            stride = ((sample + (frames//2 if side == "R" else 0)) % frames) / frames
+            add("Leg." + side, quaternion((cyclic_angle(thigh, stride), 0, 0)))
+            add("Knee." + side, quaternion((cyclic_angle(knee, stride), 0, 0)))
+            # The forearm trails each reversal. Leave room for the sleeve
+            # as it passes the hip, then bring the wrist in on the upswing.
+            t = stride * math.tau
+            back = math.cos(t-.16)
+            passing = math.sin(t-.24)**2
+            pitch = 9 + 28*back + 1.8*math.sin(2*t-.52)
+            flex = 25 - 11*math.cos(t-.64)
+
             def link_rotation(child, lean, angle):
                 x, y, _ = offsets[child + "." + side]
                 bind_lean = math.degrees(math.atan2(x, -y))
                 return multiply(quaternion((angle, 0, 0)),
                                 quaternion((0, 0, lean * outward - bind_lean)))
-            upper = link_rotation("Forearm", 21, pitch)
-            lower = link_rotation("Hand", 11, pitch - flex)
+            upper = link_rotation("Forearm", 27.5 + 2*passing, pitch)
+            lower = link_rotation("Hand", 14 + 1.6*passing + back, pitch - flex)
             upper_inverse = (-upper[0], -upper[1], -upper[2], upper[3])
             add("Arm." + side, upper)
             add("Forearm." + side, multiply(upper_inverse, lower))
@@ -139,4 +156,6 @@ if __name__ == "__main__":
     wave = {bone: [quaternion(a) for a in angles] for bone, angles in WAVE.items()}
     export("idle_wave", [0, .58, .88, 1.15, 1.42, 1.7, 2.36], wave, BONES)
     walk_bones = BONES + [("Hand.L", "Forearm.L", (.24, -.09, 0))]
-    export("walk_brisk", [i / 10 for i in range(9)], brisk_walk(walk_bones), walk_bones)
+    frames = 40
+    times = [.8 * i / frames for i in range(frames + 1)]
+    export("walk_brisk", times, brisk_walk(walk_bones, frames), walk_bones)
