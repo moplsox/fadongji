@@ -20,9 +20,11 @@ var map_id := 0
 var bindings := KEYS.duplicate()
 const GunSkin := preload("res://scripts/ops/gun_skin.gd")
 const CUSTOM_START := 3
-const PROFILE_KEYS := ["skins","history","bindings","sensitivity","volume","map_id","hero_id","mode","difficulty","custom_maps","gun_skins"]
+const PROFILE_KEYS := ["skins","history","bindings","sensitivity","volume","map_id","hero_id","mode","difficulty","custom_maps","gun_skins","gun_presets"]
 var custom_maps := []
 var gun_skins := {}
+# Keep previously fitted models available after changing or restoring a slot.
+var gun_presets := {}
 var skins := {}
 var history := []
 var sensitivity := .002
@@ -57,6 +59,8 @@ func read_settings() -> void:
 			if not host.assets.has_asset(gun_skins[id].asset):
 				note("缺少枪械外观 · " + str(gun_skins[id].asset))
 				gun_skins.erase(id)
+			else:
+				_record_fit(id,gun_skins[id])
 		difficulty = clampi(difficulty,0,4)
 		hero_id = clampi(hero_id,0,7)
 		if not mode in mode_names: mode = "ranked"
@@ -124,6 +128,31 @@ func make_hero(index:int,ally:bool) -> Node3D:
 	var native = preload("res://scripts/ops/heroes.gd").new()
 	native.setup(index,ally)
 	return native
+
+func _record_fit(slot:int, settings:Dictionary) -> void:
+	var asset:String = settings.asset
+	if not gun_presets.has(asset): gun_presets[asset] = {}
+	gun_presets[asset][slot] = settings.duplicate(true)
+
+func set_gun_fit(slot:int, settings:Dictionary) -> bool:
+	var active := gun_skins.duplicate(true)
+	var presets := gun_presets.duplicate(true)
+	if settings.is_empty():
+		gun_skins.erase(slot)
+	else:
+		gun_skins[slot] = settings.duplicate(true)
+		_record_fit(slot,settings)
+	if save_settings(): return true
+	gun_skins = active
+	gun_presets = presets
+	GunSkin.setup(host.assets,gun_skins)
+	return false
+
+func local_guns() -> Array:
+	var available := []
+	for asset in gun_presets:
+		if host.assets.has_asset(asset): available.append(asset)
+	return available
 
 func map_count() -> int:
 	return CUSTOM_START + custom_maps.size()

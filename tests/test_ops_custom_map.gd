@@ -54,16 +54,18 @@ func verify_layout(arena, count: int) -> void:
 	for i in count:
 		check(arena.region(arena.sites[i])==char(65+i)+" 点","site name")
 
-func marked_glb() -> String:
+func marked_glb(marker_count := 5, collision_only := false) -> String:
 	# A larger disconnected roof must lose to named markers on the lower floor.
 	var scene := Node3D.new()
 	scene.name = "Compound"
 	for upper in [false,true]:
+		if upper and collision_only: continue
 		var slab := MeshInstance3D.new()
 		var mesh := BoxMesh.new()
 		mesh.size = Vector3(46,.5,42) if upper else Vector3(36,.5,32)
 		slab.mesh = mesh
 		slab.name = "Roof" if upper else "Floor"
+		if collision_only: slab.name = "COLLIDER_Ground"
 		slab.position = Vector3(17,8.75 if upper else 2.75,5)
 		scene.add_child(slab)
 	var parent := Node3D.new()
@@ -71,7 +73,7 @@ func marked_glb() -> String:
 	parent.position = Vector3(17,3,5)
 	scene.add_child(parent)
 	var points := [Vector3(0,0,12),Vector3(0,0,-12),Vector3(-11,0,0),Vector3(11,0,0),Vector3.ZERO]
-	for i in points.size():
+	for i in marker_count:
 		var node := Node3D.new()
 		node.name = Arena.KEYS[i]
 		node.position = points[i]
@@ -124,6 +126,18 @@ func run() -> void:
 		check(marked.sites[0].distance_to(Vector3(5,3,6))<.1,"manual overrides and floor correction")
 		check(marked.sites[1].distance_to(Vector3(28,3,5))<.1 and marked.sites[2].distance_to(Vector3(17,3,5))<.1,"B and optional C")
 		marked.free()
+	# Moving the only named point must not switch navigation to the larger roof.
+	var adjusted = arena_for(marked_glb(1),{"SpawnAttack":Vector3(20,0,16)})
+	if adjusted:
+		check(adjusted.spawns[0][0].distance_to(Vector3(20,3,16))<.1,"manual move keeps authored floor")
+		for p in adjusted.spawns[1]+adjusted.sites:
+			check(absf(p.y-3.)<.1,"generated positions stay on the same floor")
+		adjusted.free()
+	var hidden := Arena.new()
+	game.add_child(hidden)
+	var error := hidden.build_custom(game.host.assets,marked_glb(0,true))
+	check(error.contains("可见网格") and hidden.spawns.is_empty(),"reject invisible collision-only map")
+	hidden.free()
 	var index: int = game.remember_map(draft,{},2)
 	check(index>=game.CUSTOM_START,"map registered in lobby")
 	game.rng.seed = 125
@@ -140,6 +154,9 @@ func run() -> void:
 		if a.global_position.distance_to(game.arena.spawns[a.team][a.id%5])>.35: moving += 1
 	check(moving>1,"bots traverse custom map")
 	game.leave()
-	for frame in 12: await process_frame
 	print("Custom map: %d checks, %d failures" % [checks,failed])
+	# Fixed FPS advances faster than the audio thread releases stopped voices.
+	for frame in 6:
+		OS.delay_msec(35)
+		await process_frame
 	quit(1 if failed else 0)

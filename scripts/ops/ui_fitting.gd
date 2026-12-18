@@ -67,7 +67,7 @@ func setup(owner_ui) -> void:
 		for i in 3: hit(Rect2(924+155*i,210,145,51),"旋转 "+"XYZ"[i],_turn.bind(i))
 		if not settings.has("support"): settings.support = Vector3.ZERO
 		if ui.shop_item>=5 and ui.shop_item<18:
-			hit(Rect2(1160,517,217,37),"切换左手和枪口",_toggle_adjustment)
+			hit(Rect2(1160,515,217,37),"切换左手和枪口",_toggle_adjustment)
 		for i in 7:
 			var title:String = "长度" if i==0 else (("枪口" if i>3 else "模型")+AXES[(i-1)%3])
 			for signum in [-1,1]:
@@ -83,7 +83,7 @@ func _coarse() -> void:
 	coarse = not coarse
 
 func _row(i:int) -> int:
-	return 276+i*54+(34 if i>0 else 0)+(31 if i>3 else 0)
+	return 276+i*53+(29 if i>0 else 0)+(44 if i>3 else 0)
 
 func _turn(i:int) -> void:
 	settings.turns[i] = (settings.turns[i]+1)%4
@@ -149,6 +149,7 @@ func _rebuild_map() -> void:
 	if area: area.free()
 	pins.clear()
 	area = CustomMap.new()
+	area.overhead_preview = true
 	stage.add_child(area)
 	failure = area.build_custom(data.store,data.asset,markers)
 	var box:Rect2 = area.bounds
@@ -181,11 +182,7 @@ func cancel() -> void:
 	ui.show_page("lobby" if mapping else "armory")
 
 func _original() -> void:
-	var prev:Dictionary = g.gun_skins.duplicate(true)
-	g.gun_skins.erase(ui.shop_item)
-	if not g.save_settings():
-		g.gun_skins = prev
-		return
+	if not g.set_gun_fit(ui.shop_item,{}): return
 	cancel()
 	ui.note("已恢复 "+g.guns[ui.shop_item].name+" 的原装外观")
 
@@ -198,12 +195,7 @@ func apply() -> void:
 		var index:int = g.remember_map(data,markers,area.sites.size())
 		if index<0: return
 		ui.arena = index
-	else:
-		var prev:Dictionary = g.gun_skins.duplicate(true)
-		g.gun_skins[ui.shop_item] = settings.duplicate(true)
-		if not g.save_settings():
-			g.gun_skins = prev
-			return
+	elif not g.set_gun_fit(ui.shop_item,settings): return
 	cancel()
 	ui.note(("已选用地图 " if mapping else "已换装 "+g.guns[ui.shop_item].name+"   /   ")+data.name)
 
@@ -250,7 +242,7 @@ func _map_layout() -> void:
 		else: right(1115,y+38,236,"可选" if i==4 else "待设置",16,DIM)
 	if not failure:
 		label(925,638,"已生成 10 个出生位    /    %d 个目标区"%area.sites.size(),18,SEA)
-		paragraph(925,677,455,"优先采用 Blender 标记。点位会吸附到附近的可通行地面。切到平面图查看路线。",16,DIM)
+		paragraph(925,677,455,"手动点位优先，其余读取 Blender 标记或自动生成。切到平面图查看路线。",16,DIM)
 	badge(472,767,195,55,"真实俯视图" if schematic else "路线平面图",SALT,CARD,17)
 	badge(679,767,203,55,"清除手动点位",SALT,CARD,17)
 
@@ -260,7 +252,7 @@ func _weapon_layout() -> void:
 	label(925,354,"移动模型    /    对齐右手",16,SEA)
 	label(925,547,"移动枪口" if adjustment=="muzzle" else "移动左手",16,FIRE if adjustment=="muzzle" else GOLD)
 	if ui.shop_item>=5 and ui.shop_item<18:
-		badge(1160,517,217,37,"切换到左手" if adjustment=="muzzle" else "切换到枪口",SALT,CARD,16)
+		badge(1160,515,217,37,"切换到左手" if adjustment=="muzzle" else "切换到枪口",SALT,CARD,16)
 	for i in 7:
 		var y := _row(i)
 		label(925,y+31,"全长" if i==0 else AXES[(i-1)%3],17,SALT)

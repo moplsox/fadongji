@@ -2,6 +2,7 @@ extends Node3D
 ## Tactical map backed by the same collision triangles used for movement.
 const KEYS := ["SpawnAttack", "SpawnDefense", "SiteA", "SiteB", "SiteC"]
 const UP := Vector3.UP
+var overhead_preview := false
 var bounds := Rect2()
 var spawns := []
 var sites := []
@@ -33,19 +34,24 @@ func build_custom(assets, asset_id: String, markers: Dictionary = {}) -> String:
 	for p in faces: box = box.expand(p)
 	bounds = Rect2(_xz(box.position),_xz(box.size))
 	kill_y = box.position.y-8.
+	# The importer's visual bounds exclude hidden COLLIDER_ meshes.
+	var visual: AABB = level.get_meta("bounds")
+	if visual.size == Vector3.ZERO:
+		return "地图缺少可见网格。请同时导出地面模型和 COLLIDER_ 碰撞网格。"
 	if minf(bounds.size.x,bounds.size.y)<5. or bounds.size.length()>440. or box.size.y>200.:
 		return "地图碰撞尺寸不适合 5v5，请按 1 米为单位检查 Blender 导出比例。"
 	var hints := {}
 	var anchors := []
 	for key in KEYS:
 		var marker := level.find_child(key,true,false) as Node3D
+		# A top-view click overrides the position, but carries no floor information.
+		if marker:
+			hints[key] = to_local(marker.global_position)
+			anchors.append(hints[key])
 		if markers.has(key):
 			if not markers[key] is Vector3 or not markers[key].is_finite():
 				return "%s 坐标无效，请重新标记。" % key
 			hints[key] = markers[key]
-		elif marker:
-			hints[key] = to_local(marker.global_position)
-			anchors.append(hints[key])
 	if not _navigation(faces, anchors):
 		return "没有可连通的地面，请检查地面法线、通道宽度和 COLLIDER_ 网格。"
 	# Match startup can coincide with a previous map being queued for deletion.
@@ -72,16 +78,22 @@ func build_custom(assets, asset_id: String, markers: Dictionary = {}) -> String:
 
 func _light(level: Node3D) -> void:
 	var authored := not level.find_children("*","Light3D",true,false).is_empty()
-	var sky := Sky.new()
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color("598cc9")
-	sky_material.sky_horizon_color = Color("d9e8f1")
-	sky_material.ground_horizon_color = sky_material.sky_horizon_color
-	sky.sky_material = sky_material
-	sky.radiance_size = Sky.RADIANCE_SIZE_64
 	var env := Environment.new()
-	env.background_mode = Environment.BG_SKY
-	env.sky = sky
+	# A fresh orthographic preview is built for every edit. No sky is visible
+	# from above, so avoid allocating a new radiance map for each click.
+	if overhead_preview:
+		env.background_mode = Environment.BG_COLOR
+		env.background_color = Color("13273a")
+	else:
+		var sky := Sky.new()
+		var sky_material := ProceduralSkyMaterial.new()
+		sky_material.sky_top_color = Color("598cc9")
+		sky_material.sky_horizon_color = Color("d9e8f1")
+		sky_material.ground_horizon_color = sky_material.sky_horizon_color
+		sky.sky_material = sky_material
+		sky.radiance_size = Sky.RADIANCE_SIZE_64
+		env.background_mode = Environment.BG_SKY
+		env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("d3e4ff")
 	env.ambient_light_energy = .3 if authored else .65

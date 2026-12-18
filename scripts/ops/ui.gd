@@ -177,10 +177,26 @@ func edit_gun() -> void:
 	if not g.gun_skins.has(shop_item):
 		choose_file("gun")
 		return
-	var settings:Dictionary = g.gun_skins[shop_item]
-	draft = {"asset":settings.asset,"config":settings.duplicate(true),"store":g.host.assets,
-		"name":g.host.assets.get_entry(settings.asset).get("name","未命名")}
-	show_page("gunfit")
+	open_local_gun(g.gun_skins[shop_item].asset)
+
+func open_local_gun(asset:String) -> void:
+	if not g.host.assets.has_asset(asset):
+		note("找不到枪模，请重新导入   /   " + asset)
+		return
+	var data := {"asset":asset,"store":g.host.assets,"name":g.host.assets.get_entry(asset).get("name","未命名")}
+	_fit_asset(data,"gun")
+
+func _fit_asset(data:Dictionary,role:String) -> void:
+	if role=="map":
+		for entry in g.custom_maps:
+			if entry.asset==data.asset:
+				data.markers = entry.markers.duplicate(true)
+				break
+	else:
+		var presets:Dictionary = g.gun_presets.get(data.asset,{})
+		if presets.has(shop_item): data.config = presets[shop_item].duplicate(true)
+	draft = data
+	show_page(role+"fit")
 
 func _apply_file(path:String) -> void:
 	if file_role=="hero":
@@ -188,8 +204,7 @@ func _apply_file(path:String) -> void:
 		return
 	var data:Dictionary = g.draft_file(path,file_role)
 	if data.is_empty(): return
-	draft = data
-	show_page(file_role+"fit")
+	_fit_asset(data,file_role)
 
 func _apply_skin(path: String) -> void:
 	var message: String = g.import_hero(hero,path)

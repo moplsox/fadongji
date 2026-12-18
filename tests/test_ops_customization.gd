@@ -27,30 +27,39 @@ func press(label:String) -> void:
 			return
 	check(false,"missing "+label)
 
+func click(point:Vector2) -> void:
+	var pos:Vector2 = ui.screen.get_global_transform_with_canvas()*point
+	var motion := InputEventMouseMotion.new()
+	motion.position = pos
+	root.push_input(motion,true)
+	for down in [true,false]:
+		var event := InputEventMouseButton.new()
+		event.position = pos
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		root.push_input(event,true)
+
 func pick(path:String) -> void:
 	check(ui.dialog.visible,"FileDialog")
 	if capture:
-		RenderingServer.render_loop_enabled = true
 		for i in 3: await RenderingServer.frame_post_draw
 	ui.dialog.hide()
 	if capture:
 		for i in 2: await RenderingServer.frame_post_draw
-		RenderingServer.render_loop_enabled = false
 	ui.dialog.file_selected.emit(ProjectSettings.globalize_path(path))
 
 func snap(tag:String) -> void:
 	if not capture: return
 	await frames(28)
-	RenderingServer.render_loop_enabled = true
 	for f in 3: await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_jpg("/tmp/arc_fit_"+tag+".jpg",.95)
-	RenderingServer.render_loop_enabled = false
 
 func run() -> void:
 	capture = DisplayServer.get_name()!="headless" and "--capture" in OS.get_cmdline_user_args()
-	if capture: RenderingServer.render_loop_enabled = false
 	change_scene_to_file("res://scenes/main.tscn")
 	await scene_changed
+	if capture:
+		for frame in 3: await RenderingServer.frame_post_draw
 	game = current_scene
 	game._on_action("arc_ops",{})
 	g = game.ops.match_game
@@ -61,7 +70,8 @@ func run() -> void:
 	if not reload:
 		DirAccess.copy_absolute("res://assets/maps/test_yard.glb",map)
 		DirAccess.copy_absolute("res://samples/models/ak47_asuka__blood_strike.glb",gun)
-		press("导入地图 GLB")
+		await process_frame
+		click(Vector2(144,607))
 		await pick(map)
 		check(ui.page=="mapfit" and ui.screen.failure=="" and ui.screen.pins.size()==4,"preview")
 		await snap("map")
@@ -79,6 +89,10 @@ func run() -> void:
 		press("应用地图")
 		check(ui.page=="lobby" and ui.arena>=3,"save map")
 		var old:int = ui.arena
+		press("导入地图 GLB")
+		await pick(map)
+		check(ui.screen.markers.has("SiteA"),"same asset reimport preserves edited points")
+		press("应用地图")
 		press("地图点位")
 		check(ui.screen.markers.has("SiteA"),"edit saved markers")
 		press("取消校准")
@@ -90,7 +104,8 @@ func run() -> void:
 		check(ui.arena==old and g.map_count()==4,"preserve existing map")
 		press("武器库")
 		press("AR-27")
-		press("导入枪械 GLB")
+		await process_frame
+		click(Vector2(1068,790))
 		await pick(gun)
 		check(ui.page=="gunfit" and ui.screen.failure.is_empty(),"gun preview")
 		press("旋转 X")
@@ -108,6 +123,13 @@ func run() -> void:
 		press("应用外观")
 		check(ui.page=="armory" and g.gun_skins.has(9),"save custom gun")
 		check(ui.screen.stage.subject.has_meta("skin"),"armory preview")
+		await snap("library")
+		press("Eclipse")
+		press("试装本地枪模")
+		check(ui.page=="gunfit" and is_equal_approx(ui.screen.settings.length,.92),"per-slot defaults")
+		press("增加长度")
+		press("应用外观")
+		check(g.gun_skins.has(10) and not is_equal_approx(g.gun_skins[9].length,g.gun_skins[10].length),"independent per-slot fits")
 		press("返回大厅")
 		DirAccess.remove_absolute(map)
 		DirAccess.remove_absolute(gun)
@@ -142,9 +164,16 @@ func run() -> void:
 	if reload:
 		press("武器库")
 		press("AR-27")
-		press("校准枪械")
+		await process_frame
+		click(Vector2(1265,790))
 		press("恢复原装武器")
 		check(not g.gun_skins.has(9) and not ui.screen.stage.subject.has_meta("skin"),"restore stock")
+		press("试装本地枪模")
+		check(ui.page=="gunfit" and is_equal_approx(ui.screen.settings.length,.915) and ui.screen.settings.muzzle.z<0. and ui.screen.settings.support.y>0.,"saved fitting after restore")
+		press("应用外观")
+		check(g.gun_skins.has(9) and g.gun_skins.has(10),"re-equip local model without original")
+		press("校准枪械")
+		press("恢复原装武器")
 		press("返回大厅")
 		press("下一张地图")
 		check(ui.arena==0,"restore built-in")
@@ -158,7 +187,9 @@ func run() -> void:
 	await frames(3)
 	print("OPS_CUSTOM ",count-failures,"/",count)
 	if capture:
-		RenderingServer.render_loop_enabled = true
 		for frame in 3: await RenderingServer.frame_post_draw
-	for frame in 12: await process_frame
+	# Fixed FPS advances faster than the audio thread releases stopped voices.
+	for frame in 6:
+		OS.delay_msec(35)
+		await process_frame
 	quit(1 if failures else 0)

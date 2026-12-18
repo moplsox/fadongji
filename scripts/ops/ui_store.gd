@@ -13,6 +13,8 @@ var _recipients := []
 var _intent := -1
 var _pinned := false
 var _free := false
+var _local := []
+var _cursor := 0
 
 func setup(owner_ui) -> void:
 	super(owner_ui)
@@ -23,6 +25,7 @@ func setup(owner_ui) -> void:
 	stage = Stage.new()
 	add_child(stage)
 	stage.setup(Rect2(964,208,396,186),false)
+	if not live: _local = g.local_guns()
 	_focus(ui.shop_item)
 	hit(Rect2(1209,47,173,54),"关闭商店" if live else "返回大厅",_close)
 	for col in 4:
@@ -37,6 +40,11 @@ func setup(owner_ui) -> void:
 	if not live:
 		hit(Rect2(963,760,210,60),"导入枪械 GLB",ui.choose_file.bind("gun"))
 		hit(Rect2(1182,760,179,60),"校准枪械",ui.edit_gun)
+		if _local.size()>1:
+			hit(Rect2(56,752,59,62),"上一个枪模",_cycle.bind(-1))
+			hit(Rect2(603,752,59,62),"下一个枪模",_cycle.bind(1))
+		if _local:
+			hit(Rect2(678,752,245,62),"试装本地枪模",_try_local)
 		return
 	if g.phase=="buy": hit(Rect2(1008,47,182,54),"提前开局",g.skip_buy)
 	hit(Rect2(963,670,398 if _free else 194,60),"购买装备",_order)
@@ -46,6 +54,14 @@ func setup(owner_ui) -> void:
 		if a.team==g.me.team and a!=g.me:
 			hit(Rect2(56+219*_recipients.size(),759,209,80),"赠送给 "+a.title,_gift.bind(a))
 			_recipients.append(a)
+
+func _cycle(direction:int) -> void:
+	_pinned = true
+	_intent = -1
+	_cursor = posmod(_cursor+direction,_local.size())
+
+func _try_local() -> void:
+	ui.open_local_gun(_local[_cursor])
 
 func _close() -> void:
 	if live: g.open_panel("")
@@ -80,6 +96,9 @@ func _focus(id: int) -> void:
 	if id==_current: return
 	ui.shop_item = id
 	_current = id
+	if not live and g.gun_skins.has(id):
+		var chosen := _local.find(g.gun_skins[id].asset)
+		if chosen>=0: _cursor = chosen
 	stage.visible = id<=18
 	if id<=18: stage.set_subject(Models.build(id))
 
@@ -178,8 +197,20 @@ func _draw() -> void:
 			var hint := "单击装备" if _free else "单击购买，右键退货"
 			label(56,876,hint+"。中键锁定或解锁选择，点击队友头像赠送所选枪械。",15,DIM)
 	else:
-		label(56,787,"点击武器锁定选择，拖动 3D 预览可旋转。右下角可替换该型号的外观。",17,DIM)
-		label(56,823,"购买阶段按 %s 进入商店，按 %s 丢枪，按 %s 拾取。" % [g.key_text("shop"),g.key_text("drop"),g.key_text("use")],17,DIM)
+		label(56,736,"本地枪模    /    %d"%_local.size(),16,SEA)
+		if _local:
+			var asset:String = _local[_cursor]
+			var title:String = g.host.assets.entries[asset].name
+			plate(56,752,606,62,CARD)
+			if _local.size()>1:
+				chevron(85,783,-1,SALT)
+				chevron(633,783,1,SALT)
+			label(119,790,title,18,SALT,407)
+			right(522,789,77,"%d / %d"%[_cursor+1,_local.size()],16,DIM)
+			badge(678,752,245,62,"试装到 "+_title(_current),SEA,FADE,17)
+		else:
+			label(56,790,"导入并应用外观后，可在这里重新选用已保存的枪模。",18,SALT)
+		label(56,854,"点击武器锁定型号，拖动预览可旋转。更换外观保留原武器性能。",16,DIM)
 
 func _floor_cash(after: int) -> int:
 	if g.round_no+1==g.target: return g.initial
@@ -213,6 +244,7 @@ func _draw_card(id: int,r: Rect2) -> void:
 	var tag := "免费" if _price(id)==0 else str(_price(id))
 	if owned: tag = "已满" if id>=23 else "持有"
 	if id==21 and g.me.armor>25: tag = "已升级"
+	if not live and g.gun_skins.has(id): tag = "自选"
 	if _pinned and selected: tag = "锁定"
 	right(x+131,y+70,63,tag,16,GOLD if owned or (_pinned and selected) else c)
 
@@ -223,7 +255,8 @@ func _specs() -> void:
 	rect(963,207,397,187,Color(INK,.65))
 	for i in 17: line(980+22*i,213,980+22*i,388,Color(LINE,.20))
 	for i in 8: line(966,219+23*i,1356,219+23*i,Color(LINE,.20))
-	label(965,425,w.note,17,SALT)
+	label(965,425,w.note,17,SALT,287)
+	right(1252,425,106,"装备 %.2f s"%w.equip,15,DIM)
 	var units := "伤害" if w.pellets==1 else "%d 弹片" % w.pellets
 	var columns := [units,"0–%d m" % w.falloff[0],"%d–%d m" % [w.falloff[0],w.falloff[2]],"%d m+" % w.falloff[2]]
 	for i in 4: center(956+i*100,464,100,columns[i],15,DIM)
@@ -243,7 +276,8 @@ func _specs() -> void:
 		center(951+(i%3)*136,y+30,136,vals[i],20,SALT,true)
 	if not live:
 		label(965,735,"首发误差     %.2f°     /     精度恢复    %.2f s" % [w.spread,w.recover],16,SEA)
-		label(965,799,"装备耗时     %.2f s    /     移动时误差增加" % w.equip,16,DIM)
+		badge(963,760,210,60,"＋ 导入枪械 GLB",INK,SEA,18)
+		badge(1182,760,179,60,"校准 / 还原" if g.gun_skins.has(_current) else "选择外观",SALT,CARD,17)
 
 func _utility() -> void:
 	label(965,180,_title(_current),28,SALT,-1,HORIZONTAL_ALIGNMENT_LEFT,true)

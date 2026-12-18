@@ -224,4 +224,8 @@ func run() -> void:
 	await frames(3)
 	check(not current_scene.ops and current_scene.ui.visible and current_scene.visible,"restore sandbox")
 	print("OPS_MATCH ",checks-errors,"/",checks)
+	# Fixed FPS advances faster than the audio thread releases stopped voices.
+	for frame in 6:
+		OS.delay_msec(35)
+		await process_frame
 	quit(1 if errors else 0)

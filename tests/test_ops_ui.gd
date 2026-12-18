@@ -46,16 +46,15 @@ func snap(tag: String) -> void:
 	await process_frame
 	if not capture: return
 	if ui._fade and ui._fade.is_valid(): ui._fade.custom_step(.5)
-	RenderingServer.render_loop_enabled = true
 	for i in 3: await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_jpg("/tmp/arc_ui_"+tag+".jpg",.95)
-	RenderingServer.render_loop_enabled = false
 
 func run() -> void:
 	capture = DisplayServer.get_name()!="headless" and "--capture" in OS.get_cmdline_user_args()
-	if capture: RenderingServer.render_loop_enabled = false
 	change_scene_to_file("res://scenes/main.tscn")
 	await scene_changed
+	if capture:
+		for frame in 3: await RenderingServer.frame_post_draw
 	game = current_scene
 	game._on_action("arc_ops",{})
 	g = game.ops.match_game
@@ -160,11 +159,12 @@ func run() -> void:
 	await process_frame
 	check("sandbox",game.ops==null and game.ui.visible)
 	if capture:
-		RenderingServer.render_loop_enabled = true
 		for i in 2: await RenderingServer.frame_post_draw
 	print("ARC UI FAILURES ",bad)
 	if capture:
-		RenderingServer.render_loop_enabled = true
 		for frame in 3: await RenderingServer.frame_post_draw
-	for frame in 12: await process_frame
+	# Fixed FPS advances faster than the audio thread releases stopped voices.
+	for frame in 6:
+		OS.delay_msec(35)
+		await process_frame
 	quit(1 if bad else 0)

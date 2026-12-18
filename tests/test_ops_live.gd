@@ -41,5 +41,8 @@ func run() -> void:
 	check(kills>0 and samples.size()>=4,"battle occurred")
 	print("OPS_LIVE ",stages," ",samples.keys()," kills=",kills," result=",g.scores," ",g.reason)
 	g.leave()
-	for i in 12: await process_frame
+	# Fixed FPS advances faster than the audio thread releases stopped voices.
+	for frame in 6:
+		OS.delay_msec(35)
+		await process_frame
 	quit(1 if errors else 0)
