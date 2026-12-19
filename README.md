@@ -1,4 +1,4 @@
-# 造物场 · Fieldworks v0.5.0
+# 造物场 · Fieldworks v0.5.1
 
 桌面单人物理沙盒，另有独立的 **「弧光行动」5v5 战术对战**。可以从 Blender 导出自包含的 **.glb**，运行游戏后直接导入自己的地图、枪械和角色。工程使用 Godot 4.x、GDScript 和 Compatibility 渲染器。自带测试场、海港、球赛、小剧场和三张战术地图。
 
@@ -16,6 +16,12 @@
 ```
 
 项目固定使用 `gl_compatibility`，面向普通鼠标与键盘。项目不需要 Blender 才能启动，测试场和道具 GLB、中文字体和内置程序化素材均已随附。这里交付完整工程，未制作经过签名/公证的 macOS `.app`。
+
+## 角色换装和跑步
+
+按 **Q → 主角 → 导入本地 GLB → 使用此主角**，按 V 切换视角。按住 W 前进，加按 Shift 奔跑。v0.5.1 调整了蹬地、收腿、摆臂和走跑衔接，降低了头部颠簸。沙盒的移动速度和碰撞体保持原值。
+
+已导入的 Samantha 和 Osaka 可以直接重新选用。前者修复了四套骨架之间的头颈和手环错位，后者校正了无骨骼角色的正面朝向。模型由玩家自行提供。需要独立修复版时，可用[导出工具及验收说明](docs/rig.md#角色修复与独立导出)在本机生成。
 
 ## 用自己的地图和枪玩 5v5
 
@@ -155,7 +161,7 @@ blender -b -t 1 --python-exit-code 1 -P tools/generate_arena.py
 
 ## 实际验收与限制
 
-v0.5.0 的战术模式、地图和枪械替换、无骨骼绑定使用 `python3 tools/check_arc.py` 验收。运行前让 `godot` 在 PATH 中可用，Mac 也可指定 `GODOT_BIN=/Applications/Godot.app/Contents/MacOS/Godot python3 tools/check_arc.py`。测试会复制临时工程并隔离玩家数据。[本次验收范围和限制](evidence/README.md)。
+v0.5.1 的战术模式、地图和枪械替换、无骨骼绑定以及跑步动作使用 `python3 tools/check_arc.py` 验收。运行前让 `godot` 在 PATH 中可用，Mac 也可指定 `GODOT_BIN=/Applications/Godot.app/Contents/MacOS/Godot python3 tools/check_arc.py`。测试会复制临时工程并隔离玩家数据。[本次验收范围和限制](evidence/README.md)。
 
 在 Linux Cloud 的 **Godot 4.7.2 Compatibility** 执行了正常主场景入口的自动物理验收，并在真实桌面用游戏文件选择器导入地图和木箱、检查中文面板与 3D 预览。Mac 启动步骤已提供，尚未在真实 Mac 硬件验收。
 

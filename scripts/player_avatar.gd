@@ -155,8 +155,7 @@ func update_pose(delta: float, crouching: bool) -> void:
 	if actor.get_meta("kick_time", 0.0) > 0.0: state = "kick"
 	elif not actor.is_on_floor(): state = "jump"
 	elif crouching: state = "crouch_walk" if velocity > 0.15 else "crouch"
-	elif velocity > 5.15: state = "run"
-	elif velocity > 0.15: state = "walk"
+	else: state = rig.locomotion(velocity,5.15)
 	_crouch_weight = move_toward(_crouch_weight,float(crouching),delta * 7.5)
 	var drop := Poses.crouch_drop(rig)
 	# Short-legged characters need a little more torso compression for clearance.
@@ -166,8 +165,8 @@ func update_pose(delta: float, crouching: bool) -> void:
 	rig.play_state(state)
 	var pace := 1.0
 	if state in ["run","walk","crouch_walk"]:
-		pace = rig.pace(velocity,clampf(velocity / (5.6 if state == "run" else 2.75),0.66,1.85))
-	rig.player.advance(delta * pace)
+		pace = clampf(velocity / (5.6 if state == "run" else 2.75),0.66,1.85)
+	rig.advance_motion(delta,velocity,pace)
 	upper_action = ""
 	_punch_remaining = maxf(0.0,_punch_remaining - delta)
 	var volley: float = actor.get_meta("volley_time",0.0)
@@ -203,15 +202,14 @@ func pose_combat(delta: float, speed: float, crouched: bool, airborne: bool, fir
 	var state := "idle"
 	if airborne: state = "jump"
 	elif crouched: state = "crouch_walk" if speed > 0.15 else "crouch"
-	elif speed > 3.7: state = "run"
-	elif speed > 0.15: state = "walk"
+	else: state = rig.locomotion(speed,3.7)
 	_crouch_weight = move_toward(_crouch_weight,float(crouched),delta*8.5)
 	rig.position.y = -Poses.crouch_drop(rig) * _crouch_weight
 	rig.play_state(state)
 	var pace := 1.0
 	if state in ["walk","run","crouch_walk"]:
-		pace = rig.pace(speed,clampf(speed / (5.3 if state == "run" else 1.8),0.65,1.9))
-	rig.player.advance(delta*pace)
+		pace = clampf(speed / (5.3 if state == "run" else 1.8),0.65,1.9)
+	rig.advance_motion(delta,speed,pace)
 	if firing: _punch_remaining = Rig.LENGTHS.shoot
 	_punch_remaining = maxf(0.0,_punch_remaining-delta)
 	upper_action = "shoot" if _punch_remaining > 0 else "hold"

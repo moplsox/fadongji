@@ -17,6 +17,8 @@ CASES = [
     ("ops_ui", "ARC UI FAILURES 0"), ("ops_gun_skin", "OPS_GUN_SKIN OK"),
     ("ops_custom_map", "Custom map:"), ("ops_customization", "OPS_CUSTOM"),
     ("auto_rig", "AUTORIG 19/19"), ("walk_upgrade", "WALK_UPGRADE"),
+    ("character_fit", "CHARACTER_FIT failures=0"), ("rig_layers", "RIG_LAYERS 97/97"),
+    ("run_cycle", "RUN_CYCLE errors=0"),
 ]
 
 def run(path, env, label, args, expected=""):

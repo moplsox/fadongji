@@ -25,10 +25,12 @@ static func _arm_directions(state: String, side: float, phase: float) -> Array:
 			var open := 27.0 + 2.8*passing
 			var wrist := 14.0 + 2.0*passing + 1.4*back
 			if state == "run":
-				pitch = 23.0 + 40.0*back
-				flex = 72.0 - 15.0*cos(t-0.47)
-				open = 28.0 + 3.0*passing
-				wrist = 7.0 + 8.0*back
+				# Lead foot contact with the shoulder. The wrist follows the elbow.
+				back = cos(t+.47)
+				pitch = 14.0 + 36.0*back
+				flex = 79.0 - 12.0*cos(t+.13)
+				open = 19.0 + 3.0*passing
+				wrist = 1.5 + 9.0*cos(t+.20)
 			elif state == "crouch_walk":
 				pitch = 9.0 + 18.0*back
 				flex = 42.0 - 9.0*cos(t-0.49)

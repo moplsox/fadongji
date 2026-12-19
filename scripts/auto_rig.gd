@@ -3,6 +3,7 @@ extends RefCounted
 ## Joint positions are expressed in units of full height, measured from the floor.
 ## Only character instances receive a skeleton. Original GLBs and props stay intact.
 
+const OsakaFit = preload("res://scripts/osaka_fit.gd")
 const Fit = preload("res://scripts/model_fit.gd")
 const JOINTS := ["Hips", "Spine", "Head",
 	"Arm.L", "Forearm.L", "Hand.L", "Arm.R", "Forearm.R", "Hand.R",
@@ -34,6 +35,7 @@ static func plausible(box: AABB, points: PackedVector3Array) -> bool:
 	return false
 
 static func estimate(model: Node3D) -> PackedVector3Array:
+	if model.get_meta("osaka_fit",false): return OsakaFit.joints()
 	var box: AABB = model.get_meta("preview_bounds")
 	var vertices: PackedVector3Array = model.get_meta("collision_points")
 	var center := floor_center(box)
@@ -184,6 +186,10 @@ static func _weights(vertices: PackedVector3Array, joints: PackedVector3Array, a
 				var outboard := smoothstep(0.102,0.154,absf(p.x))
 				outboard *= 1.0-smoothstep(0.091,0.144,distance)
 				mask = maxf(mask,outboard)
+			# Fade at the search limits too. A hard cutoff here can split a
+			# cuff across duplicated vertices on adjacent material surfaces.
+			mask *= smoothstep(-.135,-.105,p.y-minf(elbow.y,hand.y))
+			mask *= 1.-smoothstep(.064,.087,p.y-maxf(shoulder.y,hand.y))
 			if mask > 0.0:
 				var start := arm
 				var mix := smoothstep(-0.036,0.036,(arm_pos+lower_pos)*0.5)
@@ -219,10 +225,20 @@ static func _weights(vertices: PackedVector3Array, joints: PackedVector3Array, a
 		bones[n+3] = second
 		weights[n+2] = (1.0-mask)*(1.0-amount)
 		weights[n+3] = (1.0-mask)*amount
+		# A sign switch at x=0 can send adjacent vertices on a skirt or
+		# trouser seam to opposite thighs. Fade into a shared pelvis anchor.
+		var half_width := clampf(absf(joints[leg].x)*.42,.012,.027)
+		if absf(p.x)<half_width and p.y<joints[leg].y+.016 and mask==0.:
+			var inner := 1.-smoothstep(.0,half_width,absf(p.x))
+			var seam := inner*smoothstep(joints[leg+1].y-.04,joints[leg+1].y+.03,p.y)
+			bones[n] = 0
+			weights[n] = seam
+			weights[n+2] *= 1.-seam
+			weights[n+3] *= 1.-seam
 	arrays[Mesh.ARRAY_BONES] = bones
 	arrays[Mesh.ARRAY_WEIGHTS] = weights
 
-static func _skin_mesh(src: Mesh, to_unit: Transform3D, joints: PackedVector3Array) -> ArrayMesh:
+static func _skin_mesh(src: Mesh, to_unit: Transform3D, joints: PackedVector3Array, osaka: bool) -> ArrayMesh:
 	var result := ArrayMesh.new()
 	for b in src.get_blend_shape_count():
 		result.add_blend_shape(src.get_blend_shape_name(b))
@@ -230,7 +246,9 @@ static func _skin_mesh(src: Mesh, to_unit: Transform3D, joints: PackedVector3Arr
 		var arrays := src.surface_get_arrays(surface)
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		if vertices.is_empty(): return null
-		_weights(to_unit * vertices,joints,arrays)
+		var points := to_unit * vertices
+		_weights(points,joints,arrays)
+		if osaka: OsakaFit.finish_weights(points,arrays)
 		result.add_surface_from_arrays(src.surface_get_primitive_type(surface),arrays,src.surface_get_blend_shape_arrays(surface))
 		if result.get_surface_count() <= surface: return null
 		result.surface_set_material(surface,src.surface_get_material(surface))
@@ -258,7 +276,7 @@ static func bind(model: Node3D, joints: PackedVector3Array, cache: Dictionary) -
 		var to_root := Fit.local_to_root(node,model)
 		var key := meshes.size()
 		if not cache.has(key):
-			var mesh := _skin_mesh(node.mesh,unit.affine_inverse()*to_root,joints)
+			var mesh := _skin_mesh(node.mesh,unit.affine_inverse()*to_root,joints,model.get_meta("osaka_fit",false))
 			if not mesh:
 				sk.free()
 				return "无法为这个网格生成蒙皮。请导出三角形网格后重试。"

@@ -3,6 +3,7 @@ extends Node3D
 ## Imported motion clips use the same AnimationPlayer as the built-in clips.
 
 const BRISK_SHA256 := "fac77a533f488b0dc3575ac52cd42cee8eabae0ac1934ff338b3c224c1e666ac"
+const RigLayers = preload("res://scripts/rig_layers.gd")
 const Mapping = preload("res://scripts/rig_mapping.gd")
 const Poses = preload("res://scripts/body_poses.gd")
 const SLOTS := ["idle","walk","attack","hit"]
@@ -15,8 +16,8 @@ const BONE_NAMES := {
 	"arm_l":["arml","leftarm","leftupperarm","upperarml","armleft","leftshoulderarm","左腕"],"arm_r":["armr","rightarm","rightupperarm","upperarmr","armright","rightshoulderarm","右腕"],
 	"elbow_l":["forearml","leftforearm","leftlowerarm","lowerarml","elbowl","forearmleft","左ひじ"],"elbow_r":["forearmr","rightforearm","rightlowerarm","lowerarmr","elbowr","forearmright","右ひじ"],
 	"hand_r":["handr","righthand","wristr","handright","右手首"],"hand_l":["handl","lefthand","wristl","handleft","左手首"],"leg_l":["legl","leftupleg","leftupperleg","thighl","upperlegl","uplegl","thighleft","左足"],
-	"leg_r":["legr","rightupleg","rightupperleg","thighr","upperlegr","uplegr","thighright","右足"],"knee_l":["kneel","leftleg","leftlowerleg","shinl","calfl","lowerlegl","shinleft","左ひざ"],
-	"knee_r":["kneer","rightleg","rightlowerleg","shinr","calfr","lowerlegr","shinright","右ひざ"]
+	"leg_r":["legr","rightupleg","rightupperleg","thighr","upperlegr","uplegr","thighright","右足"],"knee_l":["kneel","leftleg","leftlowerleg","shinl","calfl","lowerlegl","lowerlegl","shinleft","左ひざ"],
+	"knee_r":["kneer","rightleg","rightlowerleg","shinr","calfr","lowerlegr","lowerlegr","shinright","右ひざ"]
 }
 const LENGTHS := {
 	"idle":2.4, "walk":1.10, "attack":0.68, "hit":0.32, "punch":0.52,
@@ -55,6 +56,7 @@ var reference_points := {}
 var player := AnimationPlayer.new()
 var clips := AnimationLibrary.new()
 var slot := ""
+var _cadence := 0.0
 
 static func skeleton_of(model: Node3D) -> Skeleton3D:
 	var best: Skeleton3D
@@ -68,6 +70,9 @@ static func plain_bone(raw: String) -> String:
 	if last > 0 and name_part.substr(last+1).is_valid_int(): name_part = name_part.left(last)
 	for prefix in ["def-", "org-", "bip001 ", "bip01 ", "j_bip_", "cc_base_", "mixamorig1", "mixamorig"]:
 		name_part = name_part.trim_prefix(prefix)
+	# Some exported rigs spell the side out after the joint (wrist_right).
+	if name_part.ends_with("_left"): name_part = name_part.trim_suffix("_left")+"l"
+	elif name_part.ends_with("_right"): name_part = name_part.trim_suffix("_right")+"r"
 	# VRM and 3ds Max put the side before the bone, e.g. J_Bip_L_UpperArm.
 	if name_part.length() > 2 and name_part[0] in ["l", "r"] and name_part[1] in ["_", " ", "-", "."]:
 		name_part = name_part.substr(2) + name_part[0]
@@ -86,12 +91,15 @@ static func identify(sk: Skeleton3D, asset_id := "") -> Dictionary:
 			var plain := plain_bone(bone)
 			for key in BONE_NAMES:
 				if not mapped.has(key) and plain in BONE_NAMES[key]: mapped[key] = i
+	if not mapped.has("head") and RigLayers.has_head_socket(sk):
+		mapped.head = sk.find_bone("neck")
 	return Mapping.resolve(sk, asset_id, mapped)
 
 func build(model: Node3D, asset_id: String, _use_fists := false) -> bool:
 	skeleton = skeleton_of(model)
 	if not skeleton: return false
 	bones = identify(skeleton,asset_id)
+	RigLayers.attach(model,skeleton)
 	for old: AnimationPlayer in model.find_children("*","AnimationPlayer",true,false):
 		old.stop()
 		old.active = false
@@ -168,7 +176,26 @@ func pace(speed: float, fallback := 1.0) -> float:
 	var clip := clips.get_animation(slot)
 	if not clip.has_meta("stride_ratio") or gait.rise <= 0.0: return fallback
 	var distance: float = clip.get_meta("stride_ratio") * gait.rise
-	return clampf(speed*clip.length/distance,0.65,1.78)
+	# Short-legged avatars should not reach a six-step-per-second sprint.
+	var limit := gait.MAX_CADENCE * clip.length if slot == "run" else 1.78
+	return clampf(speed*clip.length/distance,0.65,limit)
+
+func locomotion(speed: float, threshold: float) -> String:
+	# Avoid flickering between poses as velocity fluctuates on stairs.
+	if speed > threshold - (0.22 if slot == "run" else 0.0): return "run"
+	return "walk" if speed > 0.15 else "idle"
+
+# For manually advanced avatars. Ease cycles/second, not raw playback speed:
+# the walk and run clips have different durations but share footfall phase.
+func advance_motion(delta: float, speed: float, fallback: float) -> void:
+	if slot not in ["walk","run"]:
+		player.advance(delta*fallback)
+		return
+	var duration := player.current_animation_length
+	var target := pace(speed,fallback) / duration
+	if _cadence <= 0.0: _cadence = target
+	_cadence = lerpf(_cadence,target,1.0-exp(-delta*16.0))
+	player.advance(delta * _cadence * duration)
 
 func play_state(state: String, restart := false) -> void:
 	if slot == state and not restart: return
@@ -176,14 +203,22 @@ func play_state(state: String, restart := false) -> void:
 	var transitioning := previous in ["walk","run"] and state in ["walk","run"] and not restart
 	var phase := 0.0
 	if transitioning: phase = player.current_animation_position / maxf(0.001,player.current_animation_length)
+	else: _cadence = 0.0
 	slot = state
 	var clip := clips.get_animation(state)
 	var external := gait.rise > 0.0 and clip.find_track(track_path(gait.root),Animation.TYPE_POSITION_3D) < 0
 	if restart or external:
 		player.stop()
 		gait.reset(self)
+	if transitioning and not external:
+		# AnimationPlayer advances both clips by the same elapsed seconds
+		# while blending. Match the outgoing clip's normalized stride rate
+		# so the same leg stays planted throughout the crossfade.
+		player.play(previous,0.,player.current_animation_length/clip.length)
 	player.speed_scale = 1.0
-	player.play(state,0.13 if state in ["walk","run","idle"] else 0.07)
+	var blend := 0.13 if state in ["walk","run","idle"] else 0.07
+	if transitioning: blend = minf(clip.length*.31,.34)
+	player.play(state,blend)
 	if transitioning: player.seek(phase*clip.length,true)
 
 func install(state: String, anim: Animation) -> void:

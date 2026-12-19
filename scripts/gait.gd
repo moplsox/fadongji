@@ -3,6 +3,9 @@ extends RefCounted
 ## The position curve moves only the skeleton, never its collision body.
 const Poses = preload("res://scripts/body_poses.gd")
 const SAMPLES := 40
+const RUN_SAMPLES := 80
+const RUN_STRIDE := 3.65
+const MAX_CADENCE := 2.32
 const SIDES := ["l","r"]
 var pelvis := -1
 var chest := -1
@@ -87,22 +90,43 @@ func reset(rig: Node3D) -> void:
 
 # Start at heel strike. The sole rolls around the heel, stays flat through
 # mid-stance, then rolls around the toe. The returning foot clears the floor.
-static func _foot(phase: float, stride: float, running: bool) -> Vector3:
-	var end := 0.31 if running else 0.59
-	var contact := 0.12 if running else 0.24
+static func foot_path(phase: float, stride: float, running: bool) -> Vector3:
+	var end := 0.26 if running else 0.59
+	var contact := 0.101 if running else 0.24
 	var swing := clampf((phase-end)/(1.0-end),0.0,1.0)
-	var toe := 48.0 if running else 36.0
+	var toe := 57.0 if running else 36.0
 	var heel := -5.0 if running else -13.0
 	var pitch := heel * (1.0 - smoothstep(0.0,0.09,phase))
-	pitch += toe * smoothstep(end-0.20,end,phase)
-	pitch += (heel-toe) * smoothstep(0.07,0.87,swing)
+	if running:
+		# Keep rolling through toe-off. Peak plantar flexion comes in flight.
+		pitch += toe * smoothstep(.108,.395,phase)
+		pitch += (heel-toe) * smoothstep(.415,.894,phase)
+	else:
+		pitch += toe * smoothstep(end-0.20,end,phase)
+		pitch += (heel-toe) * smoothstep(0.07,0.87,swing)
 	pitch = deg_to_rad(pitch)
 	# Hermite recovery matches the stance velocity at both ends of the loop.
 	var travel := (contact-phase+smoothstep(0.0,1.0,swing))*stride
-	var lift := (0.36 if running else 0.088) * pow(sin(PI*swing),2.0)
+	var lift := 0.088 * pow(sin(PI*swing),2.0)
+	if running:
+		# Fold the heel behind the hips before the knee drives forward.
+		# Both corrections have zero endpoint velocity at ground contact.
+		var arc := sin(PI*swing)
+		travel -= .075*arc*arc
+		lift = .285 * pow(sin(PI*(swing+.114*arc)),2.0)
 	var pivot := 0.21 if pitch > 0.0 else -0.085
 	return Vector3(pitch,lift+0.11*(cos(pitch)-1.0)+pivot*sin(pitch),
 		travel+pivot*(1.0-cos(pitch))+0.11*sin(pitch))
+
+# Keep a small bend through full extension, with a continuous rate of change
+# at the threshold. A hard reach clamp can snap the knee in a single frame.
+static func soft_reach(start: Vector3, target: Vector3, reach: float, margin := .09) -> Vector3:
+	var ratio := start.distance_to(target) / reach
+	var start_ratio := 1.0 - margin
+	if ratio <= start_ratio: return target
+	var span := .90 * margin
+	var softened := start_ratio + span * tanh((ratio-start_ratio)/span)
+	return start + start.direction_to(target) * (softened*reach)
 
 func _leg(rig: Node3D, side: String, phase: float, stride: float, running: bool, shift: Vector3, hip_turn: Quaternion) -> Dictionary:
 	var joints: Dictionary = rig.bones
@@ -114,13 +138,16 @@ func _leg(rig: Node3D, side: String, phase: float, stride: float, running: bool,
 	var ankle: Vector3 = rig.reference_points[foot]
 	var center: Vector3 = rig.reference_points[pelvis]
 	var start := center + hip_turn * (hip-center) + shift
-	var path := _foot(phase,stride,running)
+	var path := foot_path(phase,stride,running)
 	var sign_side := 1.0 if side == "l" else -1.0
 	var target := ankle + Vector3(0,path.y,path.z) * rise
 	# Bring the foot beneath the hip. Preserve some of a wide bind stance.
 	target.x = lerpf(hip.x,ankle.x,0.45)
 	var pole := Vector3(0.09*sign_side,0,1)
-	var bent := Poses.middle_joint(start,target,hip.distance_to(knee),knee.distance_to(ankle),pole)
+	var upper_length := hip.distance_to(knee)
+	var lower_length := knee.distance_to(ankle)
+	target = soft_reach(start,target,upper_length+lower_length,.09 if running else .044)
+	var bent := Poses.middle_joint(start,target,upper_length,lower_length,pole)
 	var upper := Quaternion(hip.direction_to(knee),start.direction_to(bent))
 	var lower := Quaternion(knee.direction_to(ankle),bent.direction_to(target))
 	return {thigh:hip_turn.inverse()*upper,shin:upper.inverse()*lower,
@@ -130,22 +157,23 @@ func bake(rig: Node3D, clip: Animation, running: bool, brisk := false) -> void:
 	if rise <= 0.0: return
 	var sk: Skeleton3D = rig.skeleton
 	var head: int = rig.bones.get("head",-1)
-	var stride := 3.32 if running else (1.92 if brisk else 1.78)
+	var stride := RUN_STRIDE if running else (1.92 if brisk else 1.78)
 	clip.set_meta("stride_ratio",stride)
 	var tracks := {}
 	var balance := _balance_track(rig,clip)
 	var inherits_hips := _inherits(sk,chest,pelvis)
-	for sample in SAMPLES + 1:
-		var phase := float(sample)/SAMPLES
+	var samples := RUN_SAMPLES if running else SAMPLES
+	for sample in samples + 1:
+		var phase := float(sample)/samples
 		var angle := phase*TAU
 		var step := sin(angle-0.15)
 		var dip := 0.052 + 0.038*cos(2.0*angle-0.60)
-		if running: dip = 0.052 + 0.096*cos(2.0*angle-1.40)
+		if running: dip = 0.064 + 0.048*cos(2.0*angle-1.35)
 		var shift := Vector3((0.024 if running else 0.043)*step,-dip,0.0)*rise
 		var hip_angles := Vector3(0,-(7.0 if running else 4.5)*cos(angle),1.7*step)
 		var hip_turn := Basis.from_euler(hip_angles*PI/180).get_rotation_quaternion()
-		var lean := (11.0 if running else 3.8) + 0.9*sin(2*angle-0.45)
-		var shoulders := Vector3(lean,(8.0 if running else 5.5)*cos(angle-0.21),-1.7*step)
+		var lean := (9.0 if running else 3.8) + 0.9*sin(2*angle-0.45)
+		var shoulders := Vector3(lean,(7.0 if running else 5.5)*cos(angle + (.34 if running else -.21)),-1.7*step)
 		var chest_turn := Basis.from_euler(shoulders*PI/180).get_rotation_quaternion()
 		var turns := {pelvis:hip_turn,chest:hip_turn.inverse()*chest_turn if inherits_hips else chest_turn}
 		if head >= 0 and _inherits(sk,head,chest):

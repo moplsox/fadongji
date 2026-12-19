@@ -183,8 +183,7 @@ func tick(delta: float) -> void:
 			if kick > 0.0: state = "kick"
 			elif volley > 0.0 or serving: state = "volley"
 			elif actor.position.y > 0.15: state = "jump"
-			elif speed > 3.0: state = "run"
-			elif speed > 0.15: state = "walk"
+			else: state = rig.locomotion(speed,3.0)
 			var pace := 1.0
 			if state in ["walk","run"]:
 				pace = clampf(speed / (5.1 if state == "run" else 2.6),0.60,1.67)
@@ -194,7 +193,7 @@ func tick(delta: float) -> void:
 			if serving:
 				rig.player.seek(0.08,true)
 			else:
-				rig.player.advance(delta * pace)
+				rig.advance_motion(delta,speed,pace)
 			if actor.get_meta("keeper_hold",false):
 				# Reuse the player's two-link IK after the keeper's stride.
 				var target := rig.to_local(ball.global_position)

@@ -36,7 +36,7 @@ func setup(host: CanvasLayer, game: Node, id: String) -> void:
 	model_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	header.add_child(model_name)
 	header.add_child(ui._local_button("返回主角  /  Esc", _back))
-	var model: Node3D = game.assets.make_visual(id)
+	var model: Node3D = game.assets.character_source(id)
 	if not model:
 		layout.add_child(ui._label(game.assets.last_error, 18, ui.ORANGE))
 		return

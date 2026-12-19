@@ -4,6 +4,7 @@ extends RefCounted
 ## A map with COLLIDER_ meshes uses ONLY those meshes for static collision.
 
 const ModelFit = preload("res://scripts/model_fit.gd")
+const OsakaFit = preload("res://scripts/osaka_fit.gd")
 const AutoRig = preload("res://scripts/auto_rig.gd")
 const ROOT := "user://assets"
 const INDEX := ROOT + "/index.json"
@@ -192,8 +193,14 @@ func rig_signature(id: String) -> String:
 	var turns: Array = entries[id].get("orientation_quarters",[0,0,0])
 	return str(entries[id].get("sha256",id)) + str(Vector3i(turns[0],turns[1],turns[2]))
 
-func make_character(id: String, allow_static := false) -> Node3D:
+func character_source(id: String) -> Node3D:
 	var model := make_visual(id)
+	if model and entries[id].kind == "prop" and entries[id].get("sha256","") == OsakaFit.SHA:
+		OsakaFit.prepare(model,entries[id].get("orientation_quarters",[0,0,0]))
+	return model
+
+func make_character(id: String, allow_static := false) -> Node3D:
+	var model := character_source(id)
 	if not model or model.get_meta("is_rig",false): return model
 	if not model.has_meta("collision_points"):
 		model.free()

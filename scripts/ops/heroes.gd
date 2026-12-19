@@ -1,6 +1,7 @@
 extends Node3D
 ## Relay Unit 08 / articulated field suits. All dimensions share the player
 ## capsule's foot origin. The same model renders in a lobby viewport and in play.
+const Gait := preload("res://scripts/gait.gd")
 const MeshKit = preload("res://scripts/ops/hero_mesh.gd")
 const ROSTER := [
 	["VELA","突击","b9ff4c","废轨上长大的磁浮竞速手。为营救困在断桥上的乘客，她第一次让矢量背包脱离轨道。"],
@@ -316,11 +317,14 @@ func pose(dt:float, actor) -> void:
 	_duck = lerpf(_duck, float(crouch),blend)
 	_jump = lerpf(_jump, float(air and not dead),blend)
 	var run := smoothstep(0.1,2.7,_speed)
-	_stride += dt*minf(_speed/1.43,2.72)
+	var sprint := smoothstep(2.6,4.5,_speed)*(1.0-_duck)
+	var stride_length := lerpf(1.78,Gait.RUN_STRIDE,sprint)
+	_stride = fposmod(_stride + dt*minf(_speed/(.80*stride_length),Gait.MAX_CADENCE),1.0)
 	var cycle := _stride*TAU
 	var sway := sin(cycle)*run
 	var breath := 0.008*sin(_time*2.7)
-	var hip := Vector3(0.021*sway,0.899-0.368*_duck+0.022*run*cos(cycle*2.0)-0.026*run,0.082*_duck)
+	var dip := lerpf(.026+.022*cos(cycle*2.0-.6),.051+.038*cos(cycle*2.0-1.35),sprint)
+	var hip := Vector3(0.021*sway,0.899-0.368*_duck-dip*run,0.082*_duck)
 	hip.y = lerpf(hip.y,0.144,fall)
 	_belt.position = hip
 	_belt.rotation = Vector3(fall*1.12,sway*0.18,0.04*sway)
@@ -339,20 +343,18 @@ func pose(dt:float, actor) -> void:
 		var s := i*2-1
 		var p = _limbs[i]
 		var foot_phase := fposmod(_stride+0.5*i,1.0)
-		var step := maxf(0.0,(foot_phase-0.5)*2.0)
-		var u := sin(step*PI)
-		var path := (0.5-2.0*foot_phase) if foot_phase<0.5 else (-0.5+smoothstep(0,1,step))
-		var stride_length := clampf(0.47+_speed*0.067,0.46,0.92)
-		var foot := Vector3(0.16*s,0.095,0.12*s*(1.0-0.75*run))+_dir*path*stride_length*run
-		foot.y += (0.10+0.042*run)*run*u+_jump*(0.17+0.071*s)
+		var path := Gait.foot_path(foot_phase,1.78,false).lerp(Gait.foot_path(foot_phase,Gait.RUN_STRIDE,true),sprint)
+		var foot := Vector3(0.16*s,0.095,0.12*s*(1.0-0.75*run))+_dir*path.z*.80*run
+		foot.y += .80*run*path.y+_jump*(0.17+0.071*s)
 		foot.z += _jump*0.18*s
 		foot = foot.lerp(Vector3(0.17*s,0.105,-0.75),fall)
 		var start := hip+_belt.basis*Vector3(0.097*s,0,0)
+		foot = foot.lerp(Gait.soft_reach(start,foot,.834),run*(1.0-fall))
 		var knee := _bend(start,foot,Vector3(s*0.22,fall,-1.0),0.424,0.410)
 		_link(p.thigh,start,knee,0.424,Vector3.FORWARD)
 		_link(p.calf,knee,foot,0.410,Vector3.FORWARD)
 		p.boot.position = foot
-		p.boot.rotation = Vector3(-0.39*u*run*(1.0-step)+1.19*fall,-0.105*s,0)
+		p.boot.rotation = Vector3(-path.x*run*(1.0-fall)+1.19*fall,-0.105*s,0)
 		var shoulder := _body.position+_body.basis*Vector3(0.214*s,0.228,0)
 		var target := grip
 		if i==0:

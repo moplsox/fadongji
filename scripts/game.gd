@@ -920,7 +920,10 @@ func _set_preview_ui(id: String) -> void:
 	selected_asset = id
 	# Visual-only preview also works for models whose source units need a large
 	# scale correction before a valid dynamic collision can be built.
-	var node: Node3D = Builtin.prop(id,ui.collision_mode,1.0) if id.begins_with("builtin:") else assets.make_visual(id)
+	var node: Node3D
+	if id.begins_with("builtin:"): node = Builtin.prop(id,ui.collision_mode,1.0)
+	elif ui._library_role in ["avatar","npc"]: node = assets.character_source(id)
+	else: node = assets.make_visual(id)
 	if node:
 		node.set_meta("asset_id",id)
 		node.set_meta("preview_bounds",assets.get_bounds(node))
